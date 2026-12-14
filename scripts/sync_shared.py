@@ -14,6 +14,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Explicit SSOT sync manifest (DESIGN.md Section 3 & Section 7.2.1)
 SYNC_MANIFEST: Dict[str, Dict[str, List[str]]] = {
+    "ksks-ask": {
+        "references": ["research-protocol.md"],
+        "scripts": [],
+    },
     "ksks-explore": {
         "references": ["research-protocol.md", "artifact-schemas.md"],
         "scripts": [],

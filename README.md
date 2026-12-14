@@ -3,16 +3,20 @@
 **[English](README.md) | [简体中文](README.zh-CN.md)**
 
 ![Version](https://img.shields.io/badge/version-v1.0-FDD35C?style=flat-square&labelColor=2B2B2B)
-![Skills](https://img.shields.io/badge/skills-8_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
-![Spec](https://img.shields.io/badge/spec-agentskills.io-90CAF9?style=flat-square&labelColor=2B2B2B)
+![Skills](https://img.shields.io/badge/skills-9_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
+![Install](https://img.shields.io/badge/npx-skills%40latest_add-90CAF9?style=flat-square&labelColor=2B2B2B)
 ![Python](https://img.shields.io/badge/python-3.9%2B_(stdlib_only)-A5D6A7?style=flat-square&labelColor=2B2B2B)
 ![License](https://img.shields.io/badge/license-MIT-E0E0E0?style=flat-square&labelColor=2B2B2B)
 
 > *"Wait—how many times do I have to say don't call it `kasukasu`?! Call it Kasumin!"*
 
-A cross-platform suite of 8 standalone, human-in-the-loop Agent Skills (`ksks-*`) for Computer Science and AI research workflows — covering initial problem scoping, literature-grounded methodology design, adversarial theoretical auditing, faithful implementation, and controlled experimental diagnostics.
+<p align="center">
+  <img src="assets/ksks01.jpeg" alt="KasuKasu Research — turning scattered ideas into structured research" width="240" />
+</p>
 
-Compliant with the [Agent Skills Open Specification](https://agentskills.io) and built for seamless session switching across **OpenAI Codex** (IDE & CLI), **OMP / Oh My Pi** (CLI), and **Google Antigravity CLI (`agy`)** on both **Windows** and **Linux**.
+A cross-platform suite of 9 standalone, human-in-the-loop Agent Skills (`ksks-*`) for Computer Science and AI research workflows — covering initial problem scoping, literature-grounded methodology design, adversarial theoretical auditing, faithful implementation, controlled experimental diagnostics, and live workflow routing (`ksks-ask`).
+
+Compliant with the [Agent Skills Open Specification](https://agentskills.io), installable in one command via `npx skills@latest add`, and built for seamless session switching across **OpenAI Codex** (IDE & CLI), **OMP / Oh My Pi** (CLI), **Google Antigravity CLI (`agy`)**, Claude Code, Cursor, and other compatible coding agents on **Windows** and **Linux**.
 
 ---
 
@@ -21,19 +25,24 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io) and
 - **Human Decision Sovereignty**: The researcher owns research direction, novelty framing, technical trade-offs, phase transitions (`STOP & CONFIRM`), and stopping criteria. Agents never silently lock a `[Selected]` method or mutate `L0`–`L2` decisions.
 - **Standalone Skills, Shared Plain-Text State**: Much like a club of solo performers who share a clubroom rather than a single rigid unit, each `ksks-*` skill is completely independent — no master orchestrator, no background daemon, and no database. All state lives in UTF-8 LF Markdown and YAML files inside your repository (`research/` and `experiments/`).
 - **Verified Literature Only**: Three-tier literature acquisition (`Verified-FullText`, `Verified-Abstract`, `Verified-Metadata`, `Unverified-Memory`). Unverified memory leads are explicitly flagged `[UNVERIFIED]` and can never serve as sole evidence for a selected method or a blocking review claim.
-- **Anti-Amnesia Without Context Bloat**: Active critiques stay in a single hot `research/review.md` while closed rounds rotate into a cold `research/reviews/archive/`. Overturned ideas and their exact failure conditions are distilled into `Dead-Ends & Rejected Decisions (Graveyard)` at the bottom of `research/method-tree.md` (think of it as a sealed black-history box so future sessions never step into the same trap twice).
+- **Anti-Amnesia Without Context Bloat**: Active critiques stay in a single hot `research/review.md` while closed rounds rotate into a cold `research/reviews/archive/`. Overturned ideas and their exact failure conditions are distilled into `Dead-Ends & Rejected Decisions (Graveyard)` at the bottom of `research/method-tree.md` (a sealed black-history box so future sessions never step into the same trap twice).
 
 ---
 
-## Workflow Topology & The 8 `ksks-*` Skills
+## Workflow Topology & The 9 `ksks-*` Skills
+
+<p align="center">
+  <img src="assets/ksks02.jpeg" alt="Growing the Method Tree" width="220" />
+</p>
 
 ```text
-[Setup Phase]
-  (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-   Goal & Literature      Backbone (L1/L2)      Node Refinement & Candidates
-                                                        │
-                    ┌───────────────────────────────────┘
-                    ▼
+[Advisor]       (?) ksks-ask         Read-only workflow guide & next-skill router (anytime)
+
+[Setup Phase]   (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
+                 Goal & Literature      Backbone (L1/L2)      Node Refinement & Candidates
+                                                                      │
+                                  ┌───────────────────────────────────┘
+                                  ▼
 [Theory Loop]   (D) ksks-review  ◀──────────────▶  (E) ksks-revise
                 Read-Only Independent Audit         Minimal-Impact Revision +
                 (Active review.md + Cold Archive)   Dead-End Distillation
@@ -50,6 +59,7 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io) and
 
 | Stage | Skill | Purpose | Primary Outputs |
 | :---: | :--- | :--- | :--- |
+| **?** | `ksks-ask` | Read-only advisor: explain any `ksks-*` skill/concept, inspect live progress, and recommend which skill to run next | None (strictly read-only) |
 | **A** | `ksks-explore` | Scope a raw CS/AI idea into a literature-grounded `L0` goal, explicit non-goals, and constraints | `research/research-goal.md`, `research/literature/index.md` |
 | **B** | `ksks-design` | Design the `L1`/`L2` methodology backbone, module boundaries, and end-to-end dataflow | `research/method-tree.md` (`v0.1`) |
 | **C** | `ksks-refine` | Iteratively refine `L2`/`L3`/`L4` nodes via targeted literature/code survey and candidate comparison | `research/method-tree.md`, `research/literature/*` |
@@ -61,45 +71,51 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io) and
 
 ---
 
-## Requirements & Installation
+## Installation
 
-Requires **Python 3.9+** using the standard library only (zero external `pip` packages).
+### Option 1 — One-Click Install via `npx skills` (Recommended)
 
-### 1. Inspect Detected Targets (`--doctor`)
+Every `skills/ksks-*/` directory is pre-synced and self-contained, so [`skills`](https://skills.sh) can install the entire suite (or individual skills) directly from GitHub or a local checkout:
 
 ```bash
-python scripts/install.py --doctor
+# Interactive install from GitHub (replace <owner> with the GitHub repository owner)
+npx skills@latest add <owner>/kasukasu-research
+
+# One-click global install of all 9 ksks-* skills
+npx skills@latest add <owner>/kasukasu-research -g --skill '*' -y
+
+# Install only specific agents or a single skill (e.g., ksks-ask)
+npx skills@latest add <owner>/kasukasu-research -g -a codex antigravity --skill '*' -y
+npx skills@latest add <owner>/kasukasu-research -g --skill ksks-ask
+
+# List all available skills in the repository without installing
+npx skills@latest add <owner>/kasukasu-research --list
 ```
 
-### 2. Global Installation (Default: `--mode copy`)
+*(Note: The bundled deterministic helper scripts inside `ksks-design`, `ksks-refine`, `ksks-review`, `ksks-revise`, `ksks-exp-init`, `ksks-exp-analyze`, and `ksks-exp-revise` use **Python 3.9+ standard library only**, with built-in manual fallbacks if shell execution is restricted.)*
+
+### Option 2 — Zero-Node Python Installer (`scripts/install.py`)
+
+For Linux GPU servers or offline environments without Node.js/npm, use the built-in Python 3.9+ installer (which also checks OMP `enableAgentsUser` duplicate-loading settings):
 
 ```bash
-# Install to all detected global agent roots (Codex, OMP, Antigravity)
+# 1. Inspect detected agent roots and duplicate-loading status
+python scripts/install.py --doctor
+
+# 2. Install globally to all detected targets (Codex, OMP, Antigravity)
 python scripts/install.py --target all
 
-# Or install to a specific platform
+# Or target a single platform / mode
 python scripts/install.py --target codex
 python scripts/install.py --target omp
 python scripts/install.py --target antigravity
-
-# Optional: target ~/.gemini/antigravity-cli/skills specifically
 python scripts/install.py --target antigravity --antigravity-cli-dir
-
-# Optional: symlink mode on Linux/macOS
 python scripts/install.py --target all --mode symlink
-```
 
-### 3. Project-Local Installation (Optional)
-
-```bash
+# 3. Project-local installation
 python scripts/install.py --target project --project-dir /path/to/odaiba-tokimeki-lab
-```
 
-### 4. Uninstall
-
-Removes only `ksks-*` directories and leaves unrelated user skills untouched:
-
-```bash
+# 4. Uninstall (removes only ksks-* folders)
 python scripts/install.py --target all --uninstall
 ```
 
@@ -145,7 +161,7 @@ When using `ksks-*` inside a research project, artifacts are created on demand u
 
 ## Development & Verification
 
-Shared references and runtime helper scripts live in `shared/` as the Single Source of Truth (SSOT) and are materialized into each self-contained `skills/ksks-*/` directory via `scripts/sync_shared.py`.
+Shared references and runtime helper scripts live in `shared/` as the Single Source of Truth (SSOT) and are materialized into each self-contained `skills/ksks-*/` directory via `scripts/sync_shared.py`. Always run `sync_shared.py` and `validate_skills.py` before pushing to GitHub so `npx skills@latest add` consumers get synchronized copies.
 
 ```bash
 # 1. Materialize shared/ references and scripts into skills/ksks-*/
@@ -162,10 +178,17 @@ See [`DESIGN.md`](DESIGN.md) for the full technical specification.
 
 ---
 
-## FAQ
+## Quick Help & FAQ
+
+<p align="center">
+  <img src="assets/ksks03.jpeg" alt="Unsure which skill to invoke next? Ask ksks-ask" width="210" />
+</p>
+
+**Not sure which skill to run right now?**
+Invoke **`ksks-ask`** (e.g., *"Use `ksks-ask` to check my current research progress and tell me what to run next"*). It inspects `research/` and `experiments/` in strictly read-only mode, explains how the stages fit together, and hands you a ready-to-use prompt for the next step.
 
 **Why is the repository named `kasukasu-research`?**
-Officially, `ksks` is just a compact 4-letter namespace prefix that stays short in skill catalogs across Codex, OMP, and Antigravity. Unofficially, if a certain pastel-yellow club president in Odaiba asks, the `ksks` definitely stands for *Kasumin* — and yes, even the cutest research idea still has to pass `ksks-review` without fabricating citations.
+Officially, `ksks` is a compact 4-letter namespace prefix that stays concise in skill catalogs across Codex, OMP, and Antigravity. Unofficially, if a certain pastel-yellow club president in Odaiba asks, `ksks` definitely stands for *Kasumin* — and yes, even the cutest research idea full of *Tokimeki* still has to survive `ksks-review` without fabricating citations.
 
 ---
 

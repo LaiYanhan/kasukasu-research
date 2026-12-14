@@ -1,4 +1,92 @@
+# =============================================================================
+# 1. Python Bytecode, Virtual Environments & Test Caches
+# =============================================================================
 __pycache__/
 *.py[cod]
-*.egg-info/
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# =============================================================================
+# 2. Local Agent / Skills CLI / Node Artifacts (Dev & Local Testing)
+# =============================================================================
+node_modules/
+skills-lock.json
+.skills.json
+.skills/
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.omp/
+.windsurf/
+.roo/
+.cline/
+CLAUDE.md
+AGENTS.md
+.cursorrules
+.windsurfrules
+
+# =============================================================================
+# 3. Local Trial Research Workspaces & Developer Scratch Files
+# =============================================================================
+# Ignore root-level research/ and experiments/ created when testing ksks-* locally
+/research/
+/experiments/
+
+# Developer-only scratch directories and draft notes (not for GitHub release)
+/dev/
+/drafts/
+/scratch/
+/private/
+/local/
+/playground/
+/sandbox/
+/tmp/
+/temp/
+/notes/
+TODO.md
+NOTES.md
+SCRATCH.md
+PROMPT*.md
+*.local
+*.local.*
+*.draft.*
+*.bak
+*.tmp
+*.orig
+*.log
+
+# =============================================================================
+# 4. Editors, IDEs & OS Metadata
+# =============================================================================
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

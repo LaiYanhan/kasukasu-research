@@ -239,7 +239,11 @@ def format_doctor_report(report: Dict[str, object]) -> str:
     lines.append(f"Python Runtime   : {report['python_version']} ({report['python_executable']})")
     lines.append(f"User Home        : {report['home_dir']}")
     lines.append(f"Repository Root  : {report['repo_root']}")
-    sync_label = "IN-SYNC (8 skills ready)" if report["repo_sync_ok"] else "DRIFT DETECTED"
+    sync_label = (
+        f"IN-SYNC ({len(SKILL_NAMES)} skills ready)"
+        if report["repo_sync_ok"]
+        else "DRIFT DETECTED"
+    )
     lines.append(f"Repo SSOT Sync   : {sync_label}")
     lines.append("")
     lines.append("Detected Global Installation Targets:")
@@ -253,7 +257,7 @@ def format_doctor_report(report: Dict[str, object]) -> str:
         lines.append(f"    Notes      : {t['notes']}")
         inst_map: Dict[str, str] = t["installed_skills"]  # type: ignore[assignment]
         if not inst_map:
-            lines.append("    Installed  : 0 / 8 ksks-* skills")
+            lines.append(f"    Installed  : 0 / {len(SKILL_NAMES)} ksks-* skills")
         else:
             statuses = sorted(set(inst_map.values()))
             lines.append(

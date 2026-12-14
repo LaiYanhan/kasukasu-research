@@ -2,7 +2,7 @@
 
 # KasuKasu Research Governance Protocol
 
-Universal invariants and operational rules shared across all eight `ksks-*` skills. Every rule here overrides convenience shortcuts.
+Universal invariants and operational rules shared across all `ksks-*` skills (`ksks-ask` plus the eight stage skills). Every rule here overrides convenience shortcuts.
 
 ---
 
@@ -21,6 +21,7 @@ Respect the exact read/write boundary of the active skill:
 
 | Skill | `research-goal.md` | `method-tree.md` | `review.md` | `experiment-plan.md` & Code | `experiments/exp-NNN/*` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ksks-ask` | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** |
 | `ksks-explore` | Read / Write (confirmed) | No write | No write | No write | No write |
 | `ksks-design` | Read-only | Initialize / Write (confirmed) | No write | No write | No write |
 | `ksks-refine` | Read-only | Update nodes (confirmed) | No write | No write | No write |

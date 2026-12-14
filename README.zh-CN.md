@@ -3,37 +3,46 @@
 **[English](README.md) | [简体中文](README.zh-CN.md)**
 
 ![Version](https://img.shields.io/badge/version-v1.0-FDD35C?style=flat-square&labelColor=2B2B2B)
-![Skills](https://img.shields.io/badge/skills-8_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
-![Spec](https://img.shields.io/badge/spec-agentskills.io-90CAF9?style=flat-square&labelColor=2B2B2B)
+![Skills](https://img.shields.io/badge/skills-9_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
+![Install](https://img.shields.io/badge/npx-skills%40latest_add-90CAF9?style=flat-square&labelColor=2B2B2B)
 ![Python](https://img.shields.io/badge/python-3.9%2B_(纯标准库)-A5D6A7?style=flat-square&labelColor=2B2B2B)
 ![License](https://img.shields.io/badge/license-MIT-E0E0E0?style=flat-square&labelColor=2B2B2B)
 
 > 「等一下——不是说了不许叫 `kasukasu`（霞霞），要叫 Kasumin（小霞霞）吗！」
 
-一套面向计算机与人工智能（CS / AI）科研工作流的跨平台、人机协同 Agent Skills 工具集（共 8 个独立 `ksks-*` 技能），覆盖从早期问题定界、文献扎根的方法论设计、对抗式理论审计，到忠实代码落地与受控实验分诊的完整闭环。
+<p align="center">
+  <img src="assets/ksks01.jpeg" alt="KasuKasu Research — 把零散灵感整理为结构化研究" width="240" />
+</p>
 
-严格遵循 [Agent Skills 开放规范 (`agentskills.io`)](https://agentskills.io)，支持在 **Windows** 与 **Linux** 下跨会话无缝切换，兼容 **OpenAI Codex**（IDE 插件与 CLI）、**OMP / Oh My Pi**（CLI）以及 **Google Antigravity CLI (`agy`)**。
+一套面向计算机与人工智能（CS / AI）科研工作流的跨平台、人机协同 Agent Skills 工具集（共 9 个独立 `ksks-*` 技能），覆盖从早期问题定界、文献扎根的方法论设计、对抗式理论审计、忠实代码落地、受控实验分诊，到实时工作流导航咨询（`ksks-ask`）的完整闭环。
+
+严格遵循 [Agent Skills 开放规范 (`agentskills.io`)](https://agentskills.io)，支持通过 `npx skills@latest add` 一键安装，并可在 **Windows** 与 **Linux** 下跨会话无缝切换，兼容 **OpenAI Codex**（IDE 插件与 CLI）、**OMP / Oh My Pi**（CLI）、**Google Antigravity CLI (`agy`)**、Claude Code、Cursor 等主流 Agent 环境。
 
 ---
 
 ## 核心设计原则
 
 - **研究者决策主权（`STOP & CONFIRM`）**：研究方向、创新点立意、技术取舍、阶段推进与停止标准全部由人类研究者掌控。Agent 绝不会在未经确认的情况下擅自锁定 `[Selected]` 方案或暗中修改 `L0`–`L2` 决策。
-- **Solo 独立技能，纯文本共享状态**：就像住在同一间台场部室、各自却是独立 Solo 而非强制捆绑小队的同好会一样，8 个 `ksks-*` 技能完全自包含——没有总控编排技能、没有后台守护进程、也没有数据库锁死。所有状态均保存在仓库内的 UTF-8 LF 纯文本 Markdown 与 YAML 文件（`research/` 与 `experiments/`）中。
+- **Solo 独立技能，纯文本共享状态**：就像住在同一间台场部室、各自却是独立 Solo 而非强制捆绑小队的同好会一样，9 个 `ksks-*` 技能完全自包含——没有总控编排技能、没有后台守护进程、也没有数据库锁死。所有状态均保存在仓库内的 UTF-8 LF 纯文本 Markdown 与 YAML 文件（`research/` 与 `experiments/`）中。
 - **严格的文献防幻觉分级**：采用三层文献获取机制与四级核验标签（`Verified-FullText`、`Verified-Abstract`、`Verified-Metadata`、`Unverified-Memory`）。未经外部核实的记忆线索必须显式标注 `[UNVERIFIED]`，严禁单独作为主选方案或致命审查结论的依据。
 - **防遗忘且不膨胀上下文**：活跃理论审查仅保留单份热文件 `research/review.md`，已结案轮次自动轮转至冷归档 `research/reviews/archive/`（默认不读取）；被推翻的机制及具体失效条件会被蒸馏至 `research/method-tree.md` 底部的 `Dead-Ends & Rejected Decisions (Graveyard)`——相当于给失败路线准备了一个封存妥当的「黑历史小纸箱」，新开会话不用翻旧账也不会重踩同一个坑。
 
 ---
 
-## 工作流拓扑与 8 个 `ksks-*` 技能
+## 工作流拓扑与 9 个 `ksks-*` 技能
+
+<p align="center">
+  <img src="assets/ksks02.jpeg" alt="培育结构化方法树 Method Tree" width="220" />
+</p>
 
 ```text
-[准备阶段]
-  (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-   目标定界与文献摸底     方法主干 (L1/L2)      节点精炼与候选对比
-                                                        │
-                    ┌───────────────────────────────────┘
-                    ▼
+[导航顾问]      (?) ksks-ask         只读工作流向导与下一步技能推荐（随时可调用）
+
+[准备阶段]      (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
+                 目标定界与文献摸底     方法主干 (L1/L2)      节点精炼与候选对比
+                                                                    │
+                                ┌───────────────────────────────────┘
+                                ▼
 [理论循环]      (D) ksks-review  ◀──────────────▶  (E) ksks-revise
                 只读独立理论审计                    最小冲击层级修订 +
                 (热 review.md + 冷 archive/)        失败路线蒸馏 (Graveyard)
@@ -50,6 +59,7 @@
 
 | 阶段 | 技能名称 | 核心职责 | 主要产出文件 |
 | :---: | :--- | :--- | :--- |
+| **?** | `ksks-ask` | 只读导航顾问：解释各 `ksks-*` 技能分工与概念，检查当前项目进度并推荐下一步该调用哪个技能 | 无（100% 严格只读） |
 | **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的 `L0` 研究目标、明确非目标与现实约束 | `research/research-goal.md`, `research/literature/index.md` |
 | **B** | `ksks-design` | 设计 `L1`/`L2` 方法论主干、模块职责边界与端到端数据流 | `research/method-tree.md` (`v0.1`) |
 | **C** | `ksks-refine` | 针对单个 `L2`/`L3`/`L4` 节点开展定向文献/参考代码调研与候选方案权衡 | `research/method-tree.md`, `research/literature/*` |
@@ -61,45 +71,51 @@
 
 ---
 
-## 环境要求与安装指南
+## 安装指南
 
-仅依赖 **Python 3.9+** 标准库（零第三方 `pip` 依赖）。
+### 方式一：`npx skills@latest add` 一键安装（推荐）
 
-### 1. 检测本机环境与目标路径（`--doctor`）
+所有 `skills/ksks-*/` 目录均已预同步并保持完全自包含，可直接通过 [`skills`](https://skills.sh) CLI 从 GitHub 仓库或本地克隆目录一键安装：
 
 ```bash
-python scripts/install.py --doctor
+# 交互式安装（将 <owner> 替换为你的 GitHub 用户名或组织名）
+npx skills@latest add <owner>/kasukasu-research
+
+# 非交互一键全局安装全部 9 个 ksks-* 技能
+npx skills@latest add <owner>/kasukasu-research -g --skill '*' -y
+
+# 指定目标 Agent 或仅安装单个技能（例如先装向导技能 ksks-ask）
+npx skills@latest add <owner>/kasukasu-research -g -a codex antigravity --skill '*' -y
+npx skills@latest add <owner>/kasukasu-research -g --skill ksks-ask
+
+# 仅列出仓库内包含的技能列表而不执行安装
+npx skills@latest add <owner>/kasukasu-research --list
 ```
 
-### 2. 全局安装（默认：`--mode copy`）
+*（注：部分技能内置的确定性检查与快照辅助脚本基于 **Python 3.9+ 纯标准库**运行，零第三方 `pip` 依赖；在受限沙箱环境下亦内置手动回退流程。）*
+
+### 方式二：无 Node 环境的纯 Python 安装器（`scripts/install.py`）
+
+在未安装 Node.js/npm 的远程 Linux GPU 服务器或离线环境中，可直接使用内置 Python 3.9+ 安装脚本（支持 OMP `enableAgentsUser` 重复加载冲突检测）：
 
 ```bash
-# 安装到本机检测到的全部全局目标（Codex、OMP、Antigravity）
+# 1. 检测本机环境、目标目录与重复加载状态
+python scripts/install.py --doctor
+
+# 2. 全局安装到本机检测到的全部目标（Codex、OMP、Antigravity）
 python scripts/install.py --target all
 
-# 或仅安装到指定平台
+# 或仅安装到指定平台 / 指定软链接模式
 python scripts/install.py --target codex
 python scripts/install.py --target omp
 python scripts/install.py --target antigravity
-
-# 可选：指定安装到 ~/.gemini/antigravity-cli/skills
 python scripts/install.py --target antigravity --antigravity-cli-dir
-
-# 可选：Linux / macOS 下使用软链接模式安装
 python scripts/install.py --target all --mode symlink
-```
 
-### 3. 项目级本地安装（可选）
-
-```bash
+# 3. 项目级本地安装
 python scripts/install.py --target project --project-dir /path/to/odaiba-tokimeki-lab
-```
 
-### 4. 卸载
-
-仅清理 `ksks-*` 目录，不会影响同目录下的其他用户自定义技能：
-
-```bash
+# 4. 卸载（仅清理 ksks-* 目录，不影响其他自定义技能）
 python scripts/install.py --target all --uninstall
 ```
 
@@ -145,7 +161,7 @@ python scripts/install.py --target all --uninstall
 
 ## 仓库开发与校验
 
-通用协议规范与运行时辅助脚本以 `shared/` 作为唯一事实来源（SSOT），通过 `scripts/sync_shared.py` 分发至各个自包含的 `skills/ksks-*/` 目录，保证单个技能内不含任何 `../` 跨目录引用。
+通用协议规范与运行时辅助脚本以 `shared/` 作为唯一事实来源（SSOT），通过 `scripts/sync_shared.py` 分发至各个自包含的 `skills/ksks-*/` 目录。每次修改 `shared/` 后、推送到 GitHub 前请执行同步与校验，确保 `npx skills@latest add` 用户获取到最新且一致的技能包。
 
 ```bash
 # 1. 将 shared/ 下的引用文档与脚本同步至全部 skills/ksks-*/
@@ -162,7 +178,14 @@ python -m unittest discover -s tests
 
 ---
 
-## FAQ
+## 快速上手与 FAQ
+
+<p align="center">
+  <img src="assets/ksks03.jpeg" alt="不确定当前该用哪个技能？直接问 ksks-ask" width="210" />
+</p>
+
+**不确定当前该用哪个技能，或者隔了几天回来忘了进度？**
+直接调用 **`ksks-ask`**（例如对 Agent 说：*“用 `ksks-ask` 看看当前研究进度，告诉我下一步该用哪个技能”*，或者 *“用 `ksks-ask` 解释一下 `ksks-refine` 和 `ksks-revise` 的区别”*）。它会以严格只读模式检查工作区状态，为你推荐最匹配的下一步技能并生成可直接复制的提示词。
 
 **为什么仓库名叫 `kasukasu-research`？**
 官方解释是 `ksks` 作为四字母命名空间前缀足够简短，在 Codex、OMP 和 Antigravity 的启动目录里既醒目又省 Token。至于私底下的解释——如果台场某位印象色是浅黄色的同好会（自称）部长问起来，请务必一口咬定 `ksks` 是 *Kasumin* 的缩写；当然，就算是再充满「心动（Tokimeki）」的可爱点子，上了 `ksks-review` 也一样得老老实实过数学推导和文献核验，没得走后门。
