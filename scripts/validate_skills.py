@@ -281,10 +281,13 @@ def validate_repository(
 
     # 4. Validate UTF-8 LF across all repo text files and py_compile all .py files
     scan_targets: List[Path] = []
-    for root_file in (".gitattributes", "LICENSE", "README.md", "DESIGN.md"):
+    for root_file in (".gitattributes", ".gitignore", "LICENSE", "DESIGN.md"):
         candidate = repo_root / root_file
         if candidate.is_file():
             scan_targets.append(candidate)
+    for readme_file in sorted(repo_root.glob("README*.md")):
+        if readme_file.is_file():
+            scan_targets.append(readme_file)
 
     for folder_name in ("shared", "scripts", "skills", "tests"):
         folder = repo_root / folder_name
