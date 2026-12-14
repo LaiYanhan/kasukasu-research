@@ -1,6 +1,6 @@
 # KasuKasu Research Governance Protocol
 
-Universal invariants and operational rules shared across all `ksks-*` skills (`ksks-ask` plus the eight stage skills). Every rule here overrides convenience shortcuts.
+Universal invariants and operational rules shared across all `ksks-*` skills (`ksks-ask`, the sidecar learning skills `ksks-mark` and `ksks-learn`, plus the eight stage skills). Every rule here overrides convenience shortcuts.
 
 ---
 
@@ -17,17 +17,19 @@ The human researcher owns research direction, novelty framing, trade-off decisio
 ### Invariant 2 — Strict Role-Based Write Separation (RBAC)
 Respect the exact read/write boundary of the active skill:
 
-| Skill | `research-goal.md` & `discussion.md` | `method-tree.md` | `review.md` | `experiment-plan.md` & Code | `experiments/exp-NNN/*` |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `ksks-ask` | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** |
-| `ksks-explore` | Write `research-goal.md` (`Draft`/`Confirmed`) & `discussion.md` (`Open`/`Resolved`) | No write | No write | No write | No write |
-| `ksks-design` | Read-only (incl. `Open Questions`) | Initialize / Write (confirmed) | No write | No write | No write |
-| `ksks-refine` | Read-only | Update nodes (confirmed) | No write | No write | No write |
-| `ksks-review` | Read-only | **STRICTLY READ-ONLY** | Rotate & Write new round | **STRICTLY READ-ONLY** | Read-only (`index.md`) |
-| `ksks-revise` | Escalate if `L0` impacted | Update & Distill (confirmed) | Update `Status` & `Resolution Note` | No write | No write |
-| `ksks-exp-init` | Read-only | **STRICTLY READ-ONLY** | Read-only (blocker check) | Write plan, map & initial code | Create `exp-001` & archive |
-| `ksks-exp-analyze` | Read-only (escalate `L0`) | Update after confirmed `Method-Limitation` | No write | Read-only | Write `analysis.md` & status |
-| `ksks-exp-revise` | Read-only | **STRICTLY READ-ONLY** | No write | Targeted diff edits & map update | Create `exp-NNN` & archive |
+| Skill | `research-goal.md` & `discussion.md` | `method-tree.md` | `review.md` | `experiment-plan.md` & Code | `experiments/exp-NNN/*` | `learning/*` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ksks-ask` | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** |
+| `ksks-mark` | Read-only (context anchor) | Read-only (context anchor) | Read-only | Read-only | Read-only | Create / Update `Open` items |
+| `ksks-learn` | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | Study, Update & Close (`Closed`) |
+| `ksks-explore` | Write `research-goal.md` (`Draft`/`Confirmed`) & `discussion.md` (`Open`/`Resolved`) | No write | No write | No write | No write | Read-only |
+| `ksks-design` | Read-only (incl. `Open Questions`) | Initialize / Write (confirmed) | No write | No write | No write | Read-only |
+| `ksks-refine` | Read-only | Update nodes (confirmed) | No write | No write | No write | Read-only |
+| `ksks-review` | Read-only | **STRICTLY READ-ONLY** | Rotate & Write new round | **STRICTLY READ-ONLY** | Read-only (`index.md`) | Read-only |
+| `ksks-revise` | Escalate if `L0` impacted | Update & Distill (confirmed) | Update `Status` & `Resolution Note` | No write | No write | Read-only |
+| `ksks-exp-init` | Read-only | **STRICTLY READ-ONLY** | Read-only (blocker check) | Write plan, map & initial code | Create `exp-001` & archive | Read-only |
+| `ksks-exp-analyze` | Read-only (escalate `L0`) | Update after confirmed `Method-Limitation` | No write | Read-only | Write `analysis.md` & status | Read-only |
+| `ksks-exp-revise` | Read-only | **STRICTLY READ-ONLY** | No write | Targeted diff edits & map update | Create `exp-NNN` & archive | Read-only |
 
 All write-capable skills also update `research/status.md` (and `research/literature/*` when new sources are verified) at the end of a confirmed turn.
 
@@ -65,7 +67,7 @@ Whenever a `[Selected]` candidate is replaced (`[Superseded]`), a plausible opti
 - Complete distillation *before* rotating `research/review.md` so fresh sessions inherit concise guardrails without reading historical review debates.
 
 ### Invariant 7 — Cold Archive Isolation
-Treat `research/reviews/archive/*` as cold storage. Do not scan, load, or summarize archived review rounds unless the user explicitly asks to inspect historical review logs. Active state lives in `research/method-tree.md` (including its Graveyard) and active `research/review.md`.
+Treat `research/reviews/archive/*` and `Closed` study items under `research/learning/items/*` as cold storage. Do not scan, load, or summarize archived review rounds or closed `L-NNN` study tickets unless the user explicitly asks to inspect them. Active state lives in `research/method-tree.md` (including its Graveyard), active `research/review.md`, and `research/learning/index.md` (`Open` / `In-Progress` entries).
 
 ### Invariant 8 — Research Boundary Protection
 Negative or noisy experimental outcomes MUST NOT silently shrink or rewrite `L0` goals in `research/research-goal.md`. If empirical findings challenge `L0` feasibility, surface an explicit `L0` escalation prompt and route to `ksks-explore` only upon user approval.
@@ -83,11 +85,11 @@ Every formal or diagnostic experiment `experiments/exp-NNN/` MUST record:
 - **Conversational & Prose Mirroring**: Converse with the researcher and write free-form rationales and analysis prose in the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
 - **Keep Process Jargon Internal (Speak Like a Scholar, Not an OKR Doc)**:
   - Tokens such as `L0`–`L4`, `Stage A`–`H`, `Phase F1`–`F4`, `RBAC`, `STOP & CONFIRM`, `Tier 1/2/3`, `Graveyard`, `Hot/Cold Archive`, `Proven-Error`, and `[Literature-Fact]` are **internal file-schema markers**, NOT conversational vocabulary.
-  - When talking to the user, translate them into plain academic terms (*research goal / problem scope*, *overall method framework*, *module design & training flow*, *specific algorithm or loss choice*, *hyperparameters*, *ruled-out approaches*). Never use `L0`/`L1`/`L2` corporate-style shorthand in chat unless the user uses it first.
+  - When talking to the user, translate them into plain academic terms (*research goal / problem scope*, *overall method framework*, *module design & training flow*, *specific algorithm or loss choice*, *hyperparameters*, *ruled-out approaches*). Never use `L0`/`L1`/`L2` corporate-style shorthand in chat unless the user uses it first. (`ksks-learn` intentionally adopts the Nakasu Kasumi / "Kasumin" study-tutor persona while preserving zero sycophancy, epistemic rigor, and zero internal schema jargon.)
 - **Silent Clerical Bookkeeping**:
   - Updating `research/status.md`, appending `Pxxx` entries to `research/literature/index.md`, preserving verbatim prompt history, checking workspace directories, and running `ksks_*.py` linters/rotators are **silent background operations**.
   - Never clutter replies with clerical announcements (*"Indexed P001–P003 into literature/index.md"*, *"Updated status.md"*, *"As a 100% read-only skill..."*). Devote visible output to scientific content, trade-offs, and the single decision question at hand.
-- **Canonical ASCII Structural Tokens on Disk**: Inside saved Markdown/YAML files, keep YAML frontmatter keys, parser headings, IDs (`M-1`, `M-2.1`, `D-001`, `R-001`, `P001`, `exp-001`), status enums, `Layer: L0`–`L4` fields, and candidate tags (`[Selected]`, `[Candidate]`, `[Rejected]`, `[Superseded]`, `[Proposed]`) in exact **canonical ASCII** so helper scripts parse them deterministically.
+- **Canonical ASCII Structural Tokens on Disk**: Inside saved Markdown/YAML files, keep YAML frontmatter keys, parser headings, IDs (`M-1`, `M-2.1`, `D-001`, `R-001`, `P001`, `L-001`, `exp-001`), status enums, `Layer: L0`–`L4` fields, and candidate tags (`[Selected]`, `[Candidate]`, `[Rejected]`, `[Superseded]`, `[Proposed]`) in exact **canonical ASCII** so helper scripts parse them deterministically.
 - **Cross-OS File Hygiene**: Write all files in **UTF-8 without BOM**, **LF (`\n`)** line endings, and **POSIX forward-slash (`/`)** relative paths on both Windows and Linux.
 
 ---

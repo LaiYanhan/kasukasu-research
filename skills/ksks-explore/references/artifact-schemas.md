@@ -20,6 +20,7 @@ Updated at the end of every write-capable skill turn so any fresh session or age
 - **Node Summary**: 4 Confirmed, 1 Deferred-To-Exp, 2 Draft, 0 Needs-Revision
 - **Active Review**: Round 1 (`0` Open, `3` Resolved in `research/review.md`)
 - **Latest Experiment**: `exp-001` (`completed` — see `experiments/exp-001/analysis.md`)
+- **Learning Queue**: `1` Open, `0` In-Progress, `2` Closed (`research/learning/index.md`)
 - **Active Blockers**:
   - `M-3.2` loss weighting still in `Draft`.
 - **Recommended Next Skill**: `ksks-refine` (finish `M-3.2`) or `ksks-review` (full theoretical audit).
@@ -270,4 +271,57 @@ recommended_next: ksks-exp-revise
 
 ## 4. Confirmed Decision & Routing
 - User-confirmed action, any `method-tree.md` / Graveyard updates (or explicit note that `method-tree.md` was kept untouched for `Implementation-Bug`), and next `ksks-*` skill parameters.
+```
+
+---
+
+## 7. Learning Queue & Study Tickets (`research/learning/`)
+
+Created by `ksks-mark` when doubts arise mid-conversation (or initialized directly by `ksks-learn` for ad-hoc study topics) and closed by `ksks-learn` once mastered. Item IDs (`L-001`, `L-002`, ...) increase monotonically and never reset. `Closed` item files under `research/learning/items/` act as cold storage and are not loaded unless explicitly requested.
+
+### 7.1 `research/learning/index.md`
+
+```markdown
+# Learning Queue
+
+| ID | Type | Title | Linked Refs | Verification Tier | Status | File |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `L-001` | `Concept` | InfoNCE Batch-Size Sensitivity & Negative Collapse | `P001`, `M-3.1` | `Verified-FullText` | `Open` | `research/learning/items/L-001-infonce-batch-sensitivity.md` |
+| `L-002` | `Paper` | Decision Transformer Return Conditioning (`P001`) | `P001`, `M-1` | `Verified-Abstract` | `Closed` | `research/learning/items/L-002-decision-transformer.md` |
+```
+
+**Allowed Enums**:
+- `Type`: `Concept` | `Paper`
+- `Status`: `Open` | `In-Progress` | `Closed`
+
+### 7.2 `research/learning/items/L-NNN-<short-slug>.md`
+
+```markdown
+---
+id: L-001
+type: Concept | Paper
+status: Open | In-Progress | Closed
+created_at: 2026-12-14
+closed_at: ""
+linked_papers: ["P001"]
+linked_nodes: ["M-3.1"]
+---
+
+# L-001: <Concise Topic or Paper Title>
+
+## 1. Trigger Context
+- **Where It Arose**: <Stage, module M-*, or paper Pxxx being discussed when the doubt surfaced>
+- **Why It Matters to Our Project**: <Specific research choice, assumption, or bottleneck tied to this topic>
+
+## 2. Concrete Questions to Resolve
+- [ ] Q1: <Specific checkable question 1>
+- [ ] Q2: <Specific checkable question 2>
+- [ ] Q3: <Specific checkable question 3>
+
+## 3. Source Material & Evidence Status
+- **Primary Sources**: <`P001` (`Verified-FullText`), URL, `research/literature/papers/...`, or `[Needs-User-Material]`>
+
+## 4. Distilled Takeaways
+- **Core Mechanism & Formal Essence**: <Pending study; filled by ksks-learn upon closing>
+- **Implications for Our Research**: <Pending study; filled by ksks-learn upon closing>
 ```

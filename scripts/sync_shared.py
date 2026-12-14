@@ -18,6 +18,14 @@ SYNC_MANIFEST: Dict[str, Dict[str, List[str]]] = {
         "references": ["research-protocol.md"],
         "scripts": [],
     },
+    "ksks-mark": {
+        "references": ["research-protocol.md", "artifact-schemas.md"],
+        "scripts": [],
+    },
+    "ksks-learn": {
+        "references": ["research-protocol.md", "artifact-schemas.md"],
+        "scripts": [],
+    },
     "ksks-explore": {
         "references": ["research-protocol.md", "artifact-schemas.md"],
         "scripts": [],

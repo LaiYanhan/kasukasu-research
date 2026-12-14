@@ -1,7 +1,7 @@
 # KasuKasu Research (`kasukasu-research`) — Full Technical Specification
 
-- **Version**: v1.1
-- **Skill Prefix**: `ksks-*` (9 standalone skills: `ksks-ask` + 8 stage skills)
+- **Version**: v1.2
+- **Skill Prefix**: `ksks-*` (11 standalone skills: `ksks-ask` + 2 sidecar learning skills + 8 stage skills)
 - **Target Platforms**: OpenAI Codex (IDE Extension & CLI), OMP / Oh My Pi (CLI), Google Antigravity CLI (`agy`), and any `agentskills.io` / `npx skills` compatible agent (Claude Code, Cursor, etc.)
 - **Target OS**: Windows & Linux (cross-platform synchronized research workflows)
 - **Install Methods**: `npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y` (one-click CLI) and `python scripts/install.py` (zero-Node Python 3.9+ stdlib installer)
@@ -25,6 +25,7 @@
 
 ```text
 [Advisor]       (?) ksks-ask         Read-only workflow advisor & live progress guide (anytime)
+[Learning Loop] (L) ksks-mark  ──▶   ksks-learn   (Queue doubts mid-chat -> Kasumin deep-study & close in fresh session)
 
 [Setup Phase]   (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
                  Goal & Literature      Method Framework      Module & Algorithm Details
@@ -109,13 +110,19 @@ kasukasu-research/
 │       ├── ksks_exp_snapshot.py         # Allocates exp-NNN, snapshots tree, records git/meta
 │       └── ksks_method_diff.py          # Node-level Method Tree diff + multi-var detector
 ├── scripts/                             # Repo build, validation & cross-OS global installer
-│   ├── sync_shared.py                   # Materializes shared/ files into all 9 skill folders
+│   ├── sync_shared.py                   # Materializes shared/ files into all 11 skill folders
 │   ├── validate_skills.py               # Strict static linter for spec & cross-agent safety
 │   └── install.py                       # Cross-OS installer + --uninstall + --doctor
-├── skills/                              # 9 self-contained, distributable skill directories
+├── skills/                              # 11 self-contained, distributable skill directories
 │   ├── ksks-ask/                        # Read-only workflow advisor & live progress router
 │   │   ├── SKILL.md
 │   │   └── references/research-protocol.md
+│   ├── ksks-mark/                       # Mid-conversation doubt & paper bookmarking (research/learning/)
+│   │   ├── SKILL.md
+│   │   └── references/{research-protocol.md, artifact-schemas.md}
+│   ├── ksks-learn/                      # Fresh-session Kasumin concept/paper study tutor & closure
+│   │   ├── SKILL.md
+│   │   └── references/{research-protocol.md, artifact-schemas.md}
 │   ├── ksks-explore/                    # Goal scoping + Model A <-> Model B discussion.md loop
 │   │   ├── SKILL.md
 │   │   └── references/{research-protocol.md, artifact-schemas.md}
@@ -169,6 +176,9 @@ kasukasu-research/
 │   │   └── archive/                     # COLD: Prior closed review rounds (not read by default)
 │   │       └── review-001.md
 │   ├── experiment-plan.md               # Hypotheses, baselines, compute env, Node-to-Code map
+│   ├── learning/
+│   │   ├── index.md                     # HOT: Learning queue ledger (Open / In-Progress / Closed)
+│   │   └── items/                       # Per-topic L-001-*.md tickets (Closed tickets kept cold)
 │   └── literature/
 │       ├── index.md                     # Structured bibliography with Verification Tiers
 │       ├── notes/                       # Deep reading notes for key papers only (P001-*.md)
@@ -209,10 +219,11 @@ kasukasu-research/
 
 ## 5. Shared Governance Protocol (`shared/references/research-protocol.md`)
 
-All 9 skills enforce **11 Hard Invariants**:
+All 11 skills enforce **11 Hard Invariants**:
 1. **Human Decision Sovereignty**: Never lock a primary design, advance stages, or alter core framework choices without explicit user confirmation.
 2. **Strict Role-Based Write Separation (RBAC)**:
    - `ksks-ask` is 100% read-only across the entire workspace.
+   - `ksks-mark` and `ksks-learn` operate exclusively on `research/learning/*` (plus `literature/*` and `status.md`), never mutating `research-goal.md`, `method-tree.md`, `review.md`, `experiments/*`, or source code.
    - `ksks-explore` writes `research-goal.md` (`Draft`/`Confirmed`) in primary mode, and writes **only** `discussion.md` (`Open`) when acting as a second-opinion critic.
    - `ksks-review` is strictly read-only on `method-tree.md` and codebase (writing only `review.md` + `status.md`).
    - `ksks-exp-init` and `ksks-exp-revise` never modify `method-tree.md`.
@@ -229,9 +240,11 @@ All 9 skills enforce **11 Hard Invariants**:
 
 ---
 
-## 6. Summary of the 9 `ksks-*` Skills
+## 6. Summary of the 11 `ksks-*` Skills
 
-0. **`ksks-ask` (Advisor & Router)**: Strictly read-only. Answers specific workflow questions directly and proportionally without rigid multi-section templates or RBAC lecturing; inspects live workspace state (including `Open` `discussion.md` or `review.md`) to recommend the next skill.
+0. **`ksks-ask` (Advisor & Router)**: Strictly read-only. Answers specific workflow questions directly and proportionally without rigid multi-section templates or RBAC lecturing; inspects live workspace state (including `Open` `discussion.md`, `review.md`, or `learning/index.md` items) to recommend the next skill.
+- **`ksks-mark` (Mid-Conversation Doubt Recorder)**: Captures unfamiliar concepts, equations, or papers raised mid-chat into `research/learning/` (`L-NNN`) with project trigger context, 2–4 checkable sub-questions, and a 1–2 sentence intuition gloss so the main session continues cleanly.
+- **`ksks-learn` (Dedicated Concept & Paper Study Tutor)**: Guides the researcher through queued (`L-NNN`) or directly specified topics/papers in a fresh session using an interactive Nakasu Kasumi ("Kasumin") tutor persona — bridging plain analogies back to formal domain rigor, verifying mastery without hollow flattery, syncing key paper notes to `literature/notes/`, and closing mastered items (`Closed`).
 1. **`ksks-explore` (Goal Exploration & Cross-Model Debate)**:
    - *Mode A (Primary Exploration)*: Verifies seed papers, asks one scoping question per turn, saves live `Draft` `research-goal.md` early, and marks `Confirmed` upon user approval.
    - *Mode B (Second-Opinion Critique & Debate)*: Reads `research-goal.md` without modifying it, debates interactively with the user, and continuously updates `research/discussion.md` (`Clarified & Defended` / `Contested` / `Open Hard Questions`).
@@ -251,17 +264,17 @@ All 9 skills enforce **11 Hard Invariants**:
 ### 7.1 Runtime & Repo Scripts
 - **Bundled Helpers (`shared/scripts/`)**: `ksks_tree_lint.py`, `ksks_review_rotate.py`, `ksks_exp_snapshot.py`, `ksks_method_diff.py`.
 - **Repo Build & Installer (`scripts/`)**:
-  - `sync_shared.py [--check]`: Syncs 28 shared reference/script targets across all 9 skills.
-  - `validate_skills.py`: Verifies 9 flat skills, closed frontmatter, zero nested `SKILL.md`, zero `../` refs, all local refs present, `<= 400` lines, UTF-8 LF, `py_compile`, zero sync drift, and zero vendor lock-in.
+  - `sync_shared.py [--check]`: Syncs 32 shared reference/script targets across all 11 skills.
+  - `validate_skills.py`: Verifies 11 flat skills, closed frontmatter, zero nested `SKILL.md`, zero `../` refs, all local refs present, `<= 400` lines, UTF-8 LF, `py_compile`, zero sync drift, and zero vendor lock-in.
   - `install.py [--target all|codex|omp|antigravity|project] [--mode copy|symlink] [--uninstall] [--doctor]`: Cross-OS installer and doctor (detecting OMP `enableAgentsUser` duplicates and Antigravity cross-dotdir symlinks).
 
 ### 7.2 Acceptance Checklist
 
 | Test ID | Verification Scenario | Pass Criteria |
 | :--- | :--- | :--- |
-| **A1 Static Spec** | `python scripts/validate_skills.py` | Exit `0`; 9 valid `ksks-*` skills; 0 nested `SKILL.md`; 0 `../` refs; 0 sync drift; all UTF-8 LF |
+| **A1 Static Spec** | `python scripts/validate_skills.py` | Exit `0`; 11 valid `ksks-*` skills; 0 nested `SKILL.md`; 0 `../` refs; 0 sync drift; all UTF-8 LF |
 | **A2 Unit Tests** | `python -m unittest discover -s tests` | All tests pass for lint, review rotation, snapshot, diff, validator, installer, and symlink doctor |
-| **A3 One-Click CLI** | `npx skills@latest add . -p --skill '*' --copy -y` | Discovers and copies all 9 self-contained `ksks-*` skills cleanly |
+| **A3 One-Click CLI** | `npx skills@latest add . -p --skill '*' --copy -y` | Discovers and copies all 11 self-contained `ksks-*` skills cleanly |
 | **A4 Zero-Error Startup** | Invoke `ksks-design` or `ksks-explore` in an empty folder | Zero `Permission denied` on `references/*`, zero `No such file or directory`, immediate helpful response |
 | **A5 Cross-Model Explore** | Draft direction with Model A -> critique & defend in Model B (`ksks-explore`) -> resume Model A | Model A writes `Draft` `research-goal.md`; Model B writes `discussion.md` without touching `research-goal.md`; Model A reads `discussion.md`, skips settled points, resolves core conflicts, and carries open risks into `Open Questions` |
 | **A6 Natural Tone** | Converse across `ksks-ask`, `ksks-explore`, `ksks-design` | Natural academic language; zero `L0`–`L4` chat jargon; zero noisy *"Indexed P001"* bookkeeping lines |

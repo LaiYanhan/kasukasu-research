@@ -2,8 +2,8 @@
 
 **[English](README.md) | [简体中文](README.zh-CN.md)**
 
-![Version](https://img.shields.io/badge/version-v1.0-FDD35C?style=flat-square&labelColor=2B2B2B)
-![Skills](https://img.shields.io/badge/skills-9_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
+![Version](https://img.shields.io/badge/version-v1.2-FDD35C?style=flat-square&labelColor=2B2B2B)
+![Skills](https://img.shields.io/badge/skills-11_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
 ![Install](https://img.shields.io/badge/npx-skills%40latest_add-90CAF9?style=flat-square&labelColor=2B2B2B)
 ![Python](https://img.shields.io/badge/python-3.9%2B_(stdlib_only)-A5D6A7?style=flat-square&labelColor=2B2B2B)
 ![License](https://img.shields.io/badge/license-MIT-E0E0E0?style=flat-square&labelColor=2B2B2B)
@@ -14,7 +14,7 @@
   <img src="assets/ksks01.jpeg" alt="KasuKasu Research — turning scattered ideas into structured research" width="240" />
 </p>
 
-A cross-platform suite of 9 standalone, human-in-the-loop Agent Skills (`ksks-*`) for Computer Science and AI research workflows — covering initial problem scoping, literature-grounded methodology design, adversarial theoretical auditing, faithful implementation, controlled experimental diagnostics, and live workflow routing (`ksks-ask`).
+A cross-platform suite of 11 standalone, human-in-the-loop Agent Skills (`ksks-*`) for Computer Science and AI research workflows — covering initial problem scoping, literature-grounded methodology design, adversarial theoretical auditing, faithful implementation, controlled experimental diagnostics, sidecar concept/paper learning (`ksks-mark` & `ksks-learn`), and live workflow routing (`ksks-ask`).
 
 Compliant with the [Agent Skills Open Specification](https://agentskills.io), installable in one command via `npx skills@latest add`, and built for seamless session switching across **OpenAI Codex** (IDE & CLI), **OMP / Oh My Pi** (CLI), **Google Antigravity CLI (`agy`)**, Claude Code, Cursor, and other compatible coding agents on **Windows** and **Linux**.
 
@@ -29,7 +29,7 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 
 ---
 
-## Workflow Topology & The 9 `ksks-*` Skills
+## Workflow Topology & The 11 `ksks-*` Skills
 
 <p align="center">
   <img src="assets/ksks02.jpeg" alt="Growing the Method Tree" width="220" />
@@ -37,6 +37,7 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 
 ```text
 [Advisor]       (?) ksks-ask         Read-only workflow guide & next-step advisor (anytime)
+[Learning Loop] (L) ksks-mark  ──▶   ksks-learn   (Queue doubts mid-chat -> Kasumin deep-study & close in fresh session)
 
 [Setup Phase]   (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
                  Goal & Literature      Method Framework      Module & Algorithm Details
@@ -60,6 +61,8 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 | Stage | Skill | Purpose | Primary Outputs |
 | :---: | :--- | :--- | :--- |
 | **?** | `ksks-ask` | Read-only advisor: answer workflow questions, inspect live progress, and recommend what to run next | None (strictly read-only) |
+| **L1** | `ksks-mark` | Mid-chat doubt recorder: queue unfamiliar concepts/papers with project context + 1–2 sentence intuition gloss | `research/learning/index.md`, `research/learning/items/L-NNN-*.md` |
+| **L2** | `ksks-learn` | Fresh-session Kasumin study tutor: bridge analogies to domain rigor, verify mastery, and close `L-NNN` tickets | `research/learning/*` (`Closed`), `research/literature/notes/*` |
 | **A** | `ksks-explore` | Scope a raw CS/AI idea into a literature-grounded research goal (supports multi-model critique & debate via `discussion.md`) | `research/research-goal.md`, `research/discussion.md`, `research/literature/index.md` |
 | **B** | `ksks-design` | Design the overall methodology framework, module boundaries, and end-to-end dataflow | `research/method-tree.md` (`v0.1`) |
 | **C** | `ksks-refine` | Iteratively decide specific module algorithms, losses, and architectures via paper/code comparisons | `research/method-tree.md`, `research/literature/*` |
@@ -78,7 +81,7 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 Every `skills/ksks-*/` directory is pre-synced and self-contained, so [`skills`](https://skills.sh) can install the entire suite (or individual skills) directly from GitHub or a local checkout:
 
 ```bash
-# One-click global install of all 9 ksks-* skills (--copy avoids cross-dir symlink sandbox blocks in agy & Windows)
+# One-click global install of all 11 ksks-* skills (--copy avoids cross-dir symlink sandbox blocks in agy & Windows)
 npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y
 
 # Interactive install from GitHub (replace <owner> with the GitHub repository owner)
@@ -146,6 +149,9 @@ When using `ksks-*` inside a research project, artifacts are created on demand u
 │   ├── review.md                  # HOT: single active review round
 │   ├── reviews/archive/           # COLD: closed historical rounds (not read by default)
 │   ├── experiment-plan.md         # Hypotheses, baselines, budget, Node-to-Code map
+│   ├── learning/
+│   │   ├── index.md               # Learning queue ledger (Open / In-Progress / Closed)
+│   │   └── items/                 # Per-topic L-001-*.md study tickets & distilled takeaways
 │   └── literature/
 │       ├── index.md               # Bibliography with Verification Tiers
 │       ├── notes/                 # Deep notes for pivotal papers (P001-*.md)
