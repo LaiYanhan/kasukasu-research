@@ -1,0 +1,8 @@
+# Enforce UTF-8 LF line endings across Windows and Linux
+* text=auto eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf

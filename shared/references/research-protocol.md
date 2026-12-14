@@ -1,0 +1,93 @@
+# KasuKasu Research Governance Protocol
+
+Universal invariants and operational rules shared across all eight `ksks-*` skills. Every rule here overrides convenience shortcuts.
+
+---
+
+## 1. The 11 Hard Invariants
+
+### Invariant 1 — Human Decision Sovereignty (`STOP & CONFIRM`)
+The human researcher owns research direction, novelty framing, trade-off decisions, phase transitions, and stopping criteria.
+- Pause at explicit `STOP & CONFIRM` gates and wait for the researcher's reply before:
+  - Marking any candidate `[Selected]` or replacing an existing `[Selected]` choice.
+  - Mutating `L0`, `L1`, or `L2` decisions.
+  - Advancing from one research stage or experiment phase gate to the next.
+- Present concrete options with trade-offs first, and always invite the researcher to propose an alternative option or request deeper investigation.
+
+### Invariant 2 — Strict Role-Based Write Separation (RBAC)
+Respect the exact read/write boundary of the active skill:
+
+| Skill | `research-goal.md` | `method-tree.md` | `review.md` | `experiment-plan.md` & Code | `experiments/exp-NNN/*` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `ksks-explore` | Read / Write (confirmed) | No write | No write | No write | No write |
+| `ksks-design` | Read-only | Initialize / Write (confirmed) | No write | No write | No write |
+| `ksks-refine` | Read-only | Update nodes (confirmed) | No write | No write | No write |
+| `ksks-review` | Read-only | **STRICTLY READ-ONLY** | Rotate & Write new round | **STRICTLY READ-ONLY** | Read-only (`index.md`) |
+| `ksks-revise` | Escalate if `L0` impacted | Update & Distill (confirmed) | Update `Status` & `Resolution Note` | No write | No write |
+| `ksks-exp-init` | Read-only | **STRICTLY READ-ONLY** | Read-only (blocker check) | Write plan, map & initial code | Create `exp-001` & archive |
+| `ksks-exp-analyze` | Read-only (escalate `L0`) | Update after confirmed `Method-Limitation` | No write | Read-only | Write `analysis.md` & status |
+| `ksks-exp-revise` | Read-only | **STRICTLY READ-ONLY** | No write | Targeted diff edits & map update | Create `exp-NNN` & archive |
+
+All write-capable skills also update `research/status.md` (and `research/literature/*` when new sources are verified) at the end of a confirmed turn.
+
+### Invariant 3 — Progressive Grilling
+Focus each turn on **one key decision or one tightly coupled decision cluster**.
+- Ground every prompt in literature background, mathematical intuition, and explicit failure conditions before asking the user to decide.
+- Avoid dumping questionnaires covering five unrelated modules in a single message.
+
+### Invariant 4 — Three-Tier Literature Acquisition & Anti-Hallucination
+Acquire literature evidence through three prioritized tiers without tying workflows to any single vendor tool:
+1. **Tier 1 (Primary Verified Sources)**: Use connected scholarly research MCP tools (if available in the session) or user-supplied PDFs/texts in `research/literature/papers/`.
+2. **Tier 2 (Web Retrieval)**: Use built-in web search and page-fetch capabilities (if available and networked) to inspect official papers, proceedings pages, arXiv abstracts/HTML, or official repositories.
+3. **Tier 3 (Offline Degradation)**: When external retrieval is unavailable or blocked, explicitly declare offline status to the user, ask for seed PDFs, URLs, or pasted abstracts in `research/literature/papers/`, or suggest running the survey step in a networked environment.
+
+**Citation Verification Tiers (`research/literature/index.md`)**:
+- `Verified-FullText`: Method details, equations, and assumptions checked directly against full paper text or official code.
+- `Verified-Abstract`: Core claim and problem setup checked against official abstract/metadata; fine equations not yet inspected.
+- `Verified-Metadata`: Title, authors, year, and venue confirmed; content not directly read.
+- `Unverified-Memory`: Recalled from model parametric memory without external verification in the workspace.
+
+**Anti-Hallucination Rules**:
+- Never fabricate paper titles, author lists, venues, years, arXiv identifiers, URLs, or equations.
+- Any `Unverified-Memory` lead MUST carry an explicit `[UNVERIFIED]` tag in prose and `literature/index.md`, and MUST NEVER serve as sole justification for a `[Selected]` candidate or a `Blocker` / `Proven-Error` review critique.
+
+### Invariant 5 — Four-Way Evidence Labeling
+Label analytical claims explicitly so speculation never masquerades as proof:
+- `[Literature-Fact]`: Directly reported in a verified paper (`Pxxx` + Verification Tier).
+- `[Theoretical-Derivation]`: Follows mathematically or logically from stated assumptions (show the key derivation step).
+- `[Research-Hypothesis]`: Plausible conjecture awaiting theoretical proof or empirical validation.
+- `[Empirical-Fact]`: Observed directly in logged metrics, curves, or tensor diagnostics of a concrete run (`exp-NNN`).
+
+### Invariant 6 — Negative-Knowledge Distillation & Graveyard Discipline
+Whenever a `[Selected]` candidate is replaced (`[Superseded]`), a plausible option is ruled out (`[Rejected]`), or a cross-module mechanism is overturned:
+- Record the exact **Failure / Rejection Condition** (why it failed and under what regime) inside the node's candidate list, or in `## Dead-Ends & Rejected Decisions (Graveyard)` at the bottom of `research/method-tree.md` (`D-001`, `D-002`, ...) with a clear **Re-open Trigger**.
+- Complete distillation *before* rotating `research/review.md` so fresh sessions inherit concise guardrails without reading historical review debates.
+
+### Invariant 7 — Cold Archive Isolation
+Treat `research/reviews/archive/*` as cold storage. Do not scan, load, or summarize archived review rounds unless the user explicitly asks to inspect historical review logs. Active state lives in `research/method-tree.md` (including its Graveyard) and active `research/review.md`.
+
+### Invariant 8 — Research Boundary Protection
+Negative or noisy experimental outcomes MUST NOT silently shrink or rewrite `L0` goals in `research/research-goal.md`. If empirical findings challenge `L0` feasibility, surface an explicit `L0` escalation prompt and route to `ksks-explore` only upon user approval.
+
+### Invariant 9 — Implementation Fidelity
+Code and configuration MUST faithfully implement the `[Selected]` mechanisms in `research/method-tree.md`. If implementation uncovers an unspecified mathematical detail, ambiguous tensor contract, or missing edge-case rule that changes algorithmic behavior, **halt coding** and surface the gap to the user rather than inventing silent heuristics.
+
+### Invariant 10 — Traceability & Lineage
+Every formal or diagnostic experiment `experiments/exp-NNN/` MUST record:
+- `method-snapshot.md` (exact copy of `research/method-tree.md` at launch)
+- `run-meta.yaml` (`exp_id`, `parent_exp`, `run_mode`, `method_version`, `code_git_commit`, `code_git_dirty`, `changed_nodes`, `multi_variable_warning`, `launch_command`, `status`)
+- `config.yaml` (exact hyperparameters, data split identifiers, and seeds)
+
+### Invariant 11 — Language Mirroring & Canonical ASCII Markers
+- **Conversational & Prose Mirroring**: Converse with the researcher and write free-form descriptions, rationales, and analysis prose in the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
+- **Canonical ASCII Structural Tokens**: Keep all YAML frontmatter keys, Markdown section headers required by parsers, node IDs (`M-1`, `M-2.1`), graveyard IDs (`D-001`), review IDs (`R-001`), paper IDs (`P001`), experiment IDs (`exp-001`), status enums, layer tags (`L0`–`L4`), candidate tags (`[Selected]`, `[Candidate]`, `[Rejected]`, `[Superseded]`, `[Proposed]`), and evidence labels in exact **canonical ASCII**.
+- **Cross-OS File Hygiene**: Write all files in **UTF-8 without BOM**, **LF (`\n`)** line endings, and **POSIX forward-slash (`/`)** relative paths on both Windows and Linux.
+
+---
+
+## 2. Helper Script Invocation & Sandbox Fallback
+
+Skill-bundled Python helper scripts live inside the active skill's own `scripts/` folder and use only the Python 3.9+ standard library:
+- On **Linux / macOS**, invoke with `python3 <skill-dir>/scripts/<script_name>.py ...` (falling back to `python` if `python3` is aliased to `python`).
+- On **Windows**, invoke with `python <skill-dir>/scripts/<script_name>.py ...` (or `py -3`).
+- **Manual Fallback**: If shell execution is disabled or restricted by a read-only/sandboxed environment, notify the user in one line and apply the deterministic validation, rotation, snapshotting, or node-diff rules manually by strictly following the structural contracts in `references/method-tree-schema.md` and `references/artifact-schemas.md`.
