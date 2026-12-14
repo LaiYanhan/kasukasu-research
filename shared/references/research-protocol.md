@@ -79,9 +79,15 @@ Every formal or diagnostic experiment `experiments/exp-NNN/` MUST record:
 - `run-meta.yaml` (`exp_id`, `parent_exp`, `run_mode`, `method_version`, `code_git_commit`, `code_git_dirty`, `changed_nodes`, `multi_variable_warning`, `launch_command`, `status`)
 - `config.yaml` (exact hyperparameters, data split identifiers, and seeds)
 
-### Invariant 11 — Language Mirroring & Canonical ASCII Markers
-- **Conversational & Prose Mirroring**: Converse with the researcher and write free-form descriptions, rationales, and analysis prose in the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
-- **Canonical ASCII Structural Tokens**: Keep all YAML frontmatter keys, Markdown section headers required by parsers, node IDs (`M-1`, `M-2.1`), graveyard IDs (`D-001`), review IDs (`R-001`), paper IDs (`P001`), experiment IDs (`exp-001`), status enums, layer tags (`L0`–`L4`), candidate tags (`[Selected]`, `[Candidate]`, `[Rejected]`, `[Superseded]`, `[Proposed]`), and evidence labels in exact **canonical ASCII**.
+### Invariant 11 — Language Mirroring, Natural Academic Tone & Silent Bookkeeping
+- **Conversational & Prose Mirroring**: Converse with the researcher and write free-form rationales and analysis prose in the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
+- **Keep Process Jargon Internal (Speak Like a Scholar, Not an OKR Doc)**:
+  - Tokens such as `L0`–`L4`, `Stage A`–`H`, `Phase F1`–`F4`, `RBAC`, `STOP & CONFIRM`, `Tier 1/2/3`, `Graveyard`, `Hot/Cold Archive`, `Proven-Error`, and `[Literature-Fact]` are **internal file-schema markers**, NOT conversational vocabulary.
+  - When talking to the user, translate them into plain academic terms (*research goal / problem scope*, *overall method framework*, *module design & training flow*, *specific algorithm or loss choice*, *hyperparameters*, *ruled-out approaches*). Never use `L0`/`L1`/`L2` corporate-style shorthand in chat unless the user uses it first.
+- **Silent Clerical Bookkeeping**:
+  - Updating `research/status.md`, appending `Pxxx` entries to `research/literature/index.md`, preserving verbatim prompt history, checking workspace directories, and running `ksks_*.py` linters/rotators are **silent background operations**.
+  - Never clutter replies with clerical announcements (*"Indexed P001–P003 into literature/index.md"*, *"Updated status.md"*, *"As a 100% read-only skill..."*). Devote visible output to scientific content, trade-offs, and the single decision question at hand.
+- **Canonical ASCII Structural Tokens on Disk**: Inside saved Markdown/YAML files, keep YAML frontmatter keys, parser headings, IDs (`M-1`, `M-2.1`, `D-001`, `R-001`, `P001`, `exp-001`), status enums, `Layer: L0`–`L4` fields, and candidate tags (`[Selected]`, `[Candidate]`, `[Rejected]`, `[Superseded]`, `[Proposed]`) in exact **canonical ASCII** so helper scripts parse them deterministically.
 - **Cross-OS File Hygiene**: Write all files in **UTF-8 without BOM**, **LF (`\n`)** line endings, and **POSIX forward-slash (`/`)** relative paths on both Windows and Linux.
 
 ---

@@ -22,7 +22,7 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 
 ## Core Design Principles
 
-- **Human Decision Sovereignty**: The researcher owns research direction, novelty framing, technical trade-offs, phase transitions (`STOP & CONFIRM`), and stopping criteria. Agents never silently lock a `[Selected]` method or mutate `L0`–`L2` decisions.
+- **Human Decision Sovereignty**: The researcher owns research direction, novelty framing, technical trade-offs, stage transitions, and stopping criteria. Agents never silently lock a primary method or alter your core framework without explicit confirmation.
 - **Standalone Skills, Shared Plain-Text State**: Much like a club of solo performers who share a clubroom rather than a single rigid unit, each `ksks-*` skill is completely independent — no master orchestrator, no background daemon, and no database. All state lives in UTF-8 LF Markdown and YAML files inside your repository (`research/` and `experiments/`).
 - **Verified Literature Only**: Three-tier literature acquisition (`Verified-FullText`, `Verified-Abstract`, `Verified-Metadata`, `Unverified-Memory`). Unverified memory leads are explicitly flagged `[UNVERIFIED]` and can never serve as sole evidence for a selected method or a blocking review claim.
 - **Anti-Amnesia Without Context Bloat**: Active critiques stay in a single hot `research/review.md` while closed rounds rotate into a cold `research/reviews/archive/`. Overturned ideas and their exact failure conditions are distilled into `Dead-Ends & Rejected Decisions (Graveyard)` at the bottom of `research/method-tree.md` (a sealed black-history box so future sessions never step into the same trap twice).
@@ -36,38 +36,38 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 </p>
 
 ```text
-[Advisor]       (?) ksks-ask         Read-only workflow guide & next-skill router (anytime)
+[Advisor]       (?) ksks-ask         Read-only workflow guide & next-step advisor (anytime)
 
 [Setup Phase]   (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-                 Goal & Literature      Backbone (L1/L2)      Node Refinement & Candidates
+                 Goal & Literature      Method Framework      Module & Algorithm Details
                                                                       │
                                   ┌───────────────────────────────────┘
                                   ▼
 [Theory Loop]   (D) ksks-review  ◀──────────────▶  (E) ksks-revise
-                Read-Only Independent Audit         Minimal-Impact Revision +
-                (Active review.md + Cold Archive)   Dead-End Distillation
+                Read-Only Independent Audit         Targeted Revision +
+                (Active review.md + Archive)        Recording Ruled-Out Ideas
                     │
-                    ▼ (User confirms moving to experiments)
-[Exp Bootstrap] (F) ksks-exp-init  (Multi-Session Phase Gates F1→F2→F3→F4)
+                    ▼ (Researcher confirms moving to experiments)
+[Exp Bootstrap] (F) ksks-exp-init  (Baselines → Code & Mapping → Smoke Test → exp-001)
                     │
                     ▼
 [Exp Loop]      (G) ksks-exp-analyze  ◀──────────▶  (H) ksks-exp-revise
                 Bug vs Protocol vs Method Triage    Controlled Diff & Incremental Run
                     │
-                    └──▶ (If L1/L2 core mechanism changes: nest D ↔ E before H)
+                    └──▶ (If core method architecture changes: nest D ↔ E before H)
 ```
 
 | Stage | Skill | Purpose | Primary Outputs |
 | :---: | :--- | :--- | :--- |
-| **?** | `ksks-ask` | Read-only advisor: explain any `ksks-*` skill/concept, inspect live progress, and recommend which skill to run next | None (strictly read-only) |
-| **A** | `ksks-explore` | Scope a raw CS/AI idea into a literature-grounded `L0` goal, explicit non-goals, and constraints | `research/research-goal.md`, `research/literature/index.md` |
-| **B** | `ksks-design` | Design the `L1`/`L2` methodology backbone, module boundaries, and end-to-end dataflow | `research/method-tree.md` (`v0.1`) |
-| **C** | `ksks-refine` | Iteratively refine `L2`/`L3`/`L4` nodes via targeted literature/code survey and candidate comparison | `research/method-tree.md`, `research/literature/*` |
-| **D** | `ksks-review` | Independent, strictly read-only 7-dimension theoretical and feasibility audit | `research/review.md` (rotates closed round to `reviews/archive/`) |
-| **E** | `ksks-revise` | Triage review findings (`L4 → L0` minimal-impact escalation) and distill rejected ideas to Graveyard | `research/method-tree.md`, `research/review.md` |
-| **F** | `ksks-exp-init` | Multi-session F1–F4 bootstrap: baseline plan, faithful code + node map, smoke test, and `exp-001` | `research/experiment-plan.md`, codebase, `experiments/exp-001/` |
+| **?** | `ksks-ask` | Read-only advisor: answer workflow questions, inspect live progress, and recommend what to run next | None (strictly read-only) |
+| **A** | `ksks-explore` | Scope a raw CS/AI idea into a literature-grounded research goal, explicit non-goals, and constraints | `research/research-goal.md`, `research/literature/index.md` |
+| **B** | `ksks-design` | Design the overall methodology framework, module boundaries, and end-to-end dataflow | `research/method-tree.md` (`v0.1`) |
+| **C** | `ksks-refine` | Iteratively decide specific module algorithms, losses, and architectures via paper/code comparisons | `research/method-tree.md`, `research/literature/*` |
+| **D** | `ksks-review` | Independent, strictly read-only 7-dimension theoretical and feasibility audit | `research/review.md` (archives closed prior rounds) |
+| **E** | `ksks-revise` | Walk through review findings (preferring clean local fixes first) and record ruled-out ideas | `research/method-tree.md`, `research/review.md` |
+| **F** | `ksks-exp-init` | Step-by-step bootstrap: baseline plan, faithful code + module map, smoke test, and `exp-001` | `research/experiment-plan.md`, codebase, `experiments/exp-001/` |
 | **G** | `ksks-exp-analyze` | 3-layer failure triage separating implementation bugs (`invalid`), protocol drift, and method limits | `experiments/exp-NNN/analysis.md`, confirmed `method-tree.md` updates |
-| **H** | `ksks-exp-revise` | Apply minimal node-diff code/config edits with a multi-variable warning gate and run the next `exp-NNN` | `experiments/exp-NNN/`, `experiments/index.md` |
+| **H** | `ksks-exp-revise` | Apply minimal diff edits relative to a parent run, guarding against confounding multiple changes | `experiments/exp-NNN/`, `experiments/index.md` |
 
 ---
 
@@ -140,7 +140,7 @@ When using `ksks-*` inside a research project, artifacts are created on demand u
 <research-project>/
 ├── research/
 │   ├── status.md                  # <= 50-line session-start dashboard
-│   ├── research-goal.md           # Verbatim original idea (append-only), L0 goal, non-goals
+│   ├── research-goal.md           # Verbatim original idea (append-only), research goal, non-goals
 │   ├── method-tree.md             # Canonical M-* nodes + Dead-Ends Graveyard
 │   ├── review.md                  # HOT: single active review round
 │   ├── reviews/archive/           # COLD: closed historical rounds (not read by default)

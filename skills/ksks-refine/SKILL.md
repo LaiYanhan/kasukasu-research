@@ -1,6 +1,6 @@
 ---
 name: ksks-refine
-description: Refine individual technical nodes (L2/L3/L4) in research/method-tree.md via targeted literature/code survey and candidate trade-off discussion. Use when deciding algorithms, losses, or architectures for method nodes. Do not use for code debugging.
+description: Refine individual technical modules in research/method-tree.md via targeted literature/code survey and candidate trade-off discussion. Use when deciding concrete algorithms, losses, or architectures for method modules. Do not use for code debugging.
 license: MIT
 metadata:
   suite: kasukasu-research
@@ -8,87 +8,69 @@ metadata:
   version: "1.0"
 ---
 
-# `ksks-refine` — Stage C: Iterative Node Refinement
+# `ksks-refine` — Iterative Module & Algorithm Refinement
 
-Drill down into individual `Draft` or `Needs-Revision` nodes (`L2`, `L3`, or critical `L4`) in `research/method-tree.md` via targeted literature/reference-code survey, candidate comparison, and cross-dependency auditing.
+Drill down into individual undecided (`Draft` or `Needs-Revision`) modules in `research/method-tree.md` through targeted paper/reference-code comparisons, candidate trade-off discussions, and interface consistency checks.
 
-## Zero-Error Startup, Scripts & Optional References
+## Zero-Error Startup, Scripts & File Boundaries
 
-- **Do NOT read `references/*.md` on startup**: Core protocol rules and the canonical `M-*` node block schema are inlined below so Turn 1 runs without extra reference reads.
-- Bundled linter (run in Step 5 after updating `research/method-tree.md`):
-  - [`scripts/ksks_tree_lint.py`](scripts/ksks_tree_lint.py)
-- Optional deep references (consult ONLY for edge-case lookups; if blocked by an agent sandbox or symlink rule, continue immediately using the inlined contract below without retrying):
-  - [`references/research-protocol.md`](references/research-protocol.md)
-  - [`references/method-tree-schema.md`](references/method-tree-schema.md)
-- **Zero-Error Workspace Discovery**: List the project root first; check whether `research/` and `research/method-tree.md` exist before calling `read_file`.
+- **Do NOT read `references/*.md` on startup**: Essential rules and the canonical `M-*` node schema are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/method-tree-schema.md`](references/method-tree-schema.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
+- Bundled linter (run silently in Step 5 after updating `research/method-tree.md`): [`scripts/ksks_tree_lint.py`](scripts/ksks_tree_lint.py).
+- **Zero-Error Workspace Discovery**: Check the project root first, then verify `research/method-tree.md` exists before calling `read_file`.
+- **Write Scope**: After explicit user confirmation, update only `research/method-tree.md`, `research/literature/index.md` (+ optional `notes/`), and `research/status.md`. Never mutate `research-goal.md`, `review.md`, `experiments/`, or project code; never read `research/reviews/archive/*` unless asked.
 
 ---
 
-## Core Governance & Role-Based Access Control (RBAC)
+## Communication Style (Read Carefully!)
 
-- **Language Mirroring**: Converse and write technical prose in the **researcher's active language**. Keep YAML frontmatter keys, `### M-<id>` headings, `- **Layer**:` (`L0`–`L4`), `- **Status**:` (`Draft`|`Confirmed`|`Deferred-To-Exp`|`Needs-Revision`|`Deprecated`), `- **Selected**:`, candidate tags (`[Proposed]`|`[Selected]`|`[Candidate]`|`[Rejected]`|`[Superseded]`), and evidence tags in **canonical ASCII**. Write UTF-8 without BOM, LF (`\n`), POSIX `/` paths.
-- **RBAC**:
-  - **Reads** (if present): `research/method-tree.md`, `research/research-goal.md`, `research/literature/index.md` (+ `notes/`, `papers/`), `research/status.md`.
-  - **Writes** (only after explicit user confirmation): `research/method-tree.md`, `research/literature/index.md` (+ `notes/`), `research/status.md`.
-  - **Forbidden**: Never mutate `research/research-goal.md` (`L0` escalates to `ksks-explore`), `research/review.md`, `experiments/`, or project code; never read `research/reviews/archive/*` unless asked.
+1. **Plain Academic Prose — Keep Schema Codes Internal**:
+   - Converse in the **researcher's active language**.
+   - Keep `L0`–`L4`, `Stage C`, `STOP & CONFIRM`, `Graveyard`, and `[Literature-Fact]` **inside saved files only**. In conversation, speak in plain research terms (*module design*, *loss formulation*, *sampling strategy*, *hyperparameters*, *backup option*, *previously excluded approach*) — never corporate labels like *"推进 L3 节点收敛"*.
+2. **Silent Bookkeeping**:
+   - Do **NOT** narrate background housekeeping (*"已将 P005–P006 入库 literature/index.md"*, *"已通过 ksks_tree_lint.py 校验"*, *"已更新 status.md"*). Keep replies tight and centered on mathematical/empirical trade-offs and the single module choice.
 
 ---
 
-## Execution Workflow (Per-Node 5-Step Micro-Loop)
+## Execution Workflow (One Module per Turn)
 
-### Step 1 — Non-Failing Workspace Check & Target Node Selection
-1. Inspect workspace root -> `research/`:
-   - **Graceful Stage-Mismatch Fast-Path**: If `research/method-tree.md` does not exist yet, do NOT fail with errors — answer the user's immediate algorithmic question concisely, and add a one-line recommendation to initialize the project goal via `ksks-explore` or the `L1`/`L2` backbone via `ksks-design` before refining sub-nodes.
-2. Read `research/method-tree.md` (including `## Dead-Ends & Rejected Decisions (Graveyard)`).
-3. If the user did not name a specific `M-ID`, list remaining `Draft` and `Needs-Revision` nodes ordered by dependency priority (`L2` before `L3`, upstream before downstream) and focus on the single highest-priority `M-ID`.
-4. Restate `M-ID`, `Layer`, `Goal`, `Decision Boundaries`, and `Cross-Dependencies`. (If impact spans higher layers, propose promoting `Layer` while **keeping `M-ID` permanently unchanged**.)
-
-**Completion Criterion**: Single target `M-ID` (or tightly coupled pair) active with clear boundaries.
+### Step 1 — Silent Workspace Check & Target Module Selection
+1. Check workspace root -> `research/`:
+   - If `research/method-tree.md` does not exist yet, answer the user's immediate technical question directly and mention in one sentence that they can use `ksks-explore` / `ksks-design` to set up the overall method framework first.
+2. Silently read `research/method-tree.md` (including `## Dead-Ends & Rejected Decisions (Graveyard)`).
+3. If the user did not specify which module to refine, identify remaining undecided (`Draft` / `Needs-Revision`) modules ordered upstream-to-downstream and focus on the single most important one. Briefly restate what that module needs to accomplish and how it connects to neighboring modules.
 
 ### Step 2 — Targeted Literature & Reference Code Survey (2–3 Queries Max)
-1. Anchor on any user-suggested paper/repo first and run **at most 2–3 focused searches** for concrete formulations, loss properties, and failure modes matching `M-ID`:
-   - *Tier 1*: Connected scholarly MCP tools or `research/literature/papers/`.
-   - *Tier 2*: Built-in web search/fetch on official papers and reference implementations.
-   - *Tier 3 (Offline Guardrail)*: Declare offline status, ask for local PDFs/snippets if needed, tag memory leads `[UNVERIFIED]` + `Unverified-Memory`, and never fabricate citations or equations.
-2. Filter out mechanisms ruled out by `Graveyard` `D-NNN` rows or existing `[Rejected]`/`[Superseded]` conditions.
+1. Verify any paper or codebase the user mentioned first, then run **at most 2–3 focused searches** for concrete formulations, reference tricks, and failure modes relevant to this module (never fabricate citations; mark any offline memory-only recall honestly; skip options already ruled out in `Graveyard` or `[Rejected]`/`[Superseded]`).
+2. Silently prepare any newly verified `Pxxx` entries for `research/literature/index.md`.
 
-**Completion Criterion**: 2–4 candidate mechanisms grounded in verified papers (`Pxxx`) or explicit mathematical derivations.
+### Step 3 — Compare 2–4 Concrete Candidates Naturally
+Present **2–4 distinct candidates** for the active module:
+- Core mathematical intuition and input/output interface;
+- What verified papers or derivations show about its strengths and failure regimes;
+- Compute/memory overhead relative to the project's hardware constraints.
+*(Never recommend locking a primary choice backed solely by unverified memory.)*
 
-### Step 3 — Present 2–4 Concrete Candidates with Trade-Offs
-For the active `M-ID`, contrast **2–4 candidates** clearly:
-- Mathematical formulation and exact input/output tensor or structural contract.
-- Four-way evidence tags (`[Literature-Fact]` with `Pxxx` + tier, `[Theoretical-Derivation]`, `[Research-Hypothesis]`).
-- Pros, failure regimes, and compute/memory cost vs. `research-goal.md` constraints.
-- Note that `[Selected]` choices cannot rely solely on `Unverified-Memory` citations.
+### Step 4 — Wait for the Researcher's Choice
+Ask the researcher how they want to proceed on this module before editing `research/method-tree.md`:
+1. **Pick a primary design** (locking it as `[Selected]`, keeping viable fallbacks as `[Candidate]` with clear switch triggers, and recording why discarded options were `[Rejected]`);
+2. **Leave 2+ candidates open for an empirical head-to-head test** (`Status: Deferred-To-Exp` on disk, agreeing on a concrete metric and decision threshold);
+3. **Explore a custom/hybrid idea**; or
+4. **Leave it open for now** and move to another module.
 
-**Completion Criterion**: Focused trade-off comparison presented for one node decision.
+*(If replacing an earlier `[Selected]` design, move the old one to `[Superseded]` on disk with its exact failure/rejection reason, and add a `Graveyard` `D-NNN` row if the lesson spans multiple modules.)*
 
-### Step 4 — `STOP & CONFIRM` Decision Gate
-> **STOP & CONFIRM**: Ask the researcher to pick one action for `M-ID` before writing `research/method-tree.md`:
-> 1. **Confirm `[Selected]`**: Lock one choice (`Status: Confirmed`, `- **Selected**: <Name>`), retain viable backups as `[Candidate]` (`Activation Condition`), and mark ruled-out options `[Rejected]` (`Rejection Condition`).
-> 2. **Defer to Experiment (`Status: Deferred-To-Exp`)**: Retain 2+ `[Candidate]` options (`Selected: None`) and specify an exact quantitative metric and threshold in `#### Deferred Experimental Criteria`.
-> 3. **Custom / Hybrid Option**: Derive or verify a user-proposed alternative.
-> 4. **Skip for Now**: Leave `Status: Draft` and move to another node.
-
-*(If replacing an earlier `[Selected]` candidate, mark the old one `[Superseded]` with its exact rejection/failure condition, and append a `Graveyard` `D-NNN` row if the lesson is cross-module.)*
-
-**Completion Criterion**: Explicit user decision received for `M-ID`.
-
-### Step 5 — Cross-Dependency Audit, Deterministic Lint & Routing
-1. Audit all `M-*` neighbors in `#### Cross-Dependencies`; spawn `Draft` child nodes (`M-<id>.1`) or mark affected neighbors `Needs-Revision` if interfaces shifted.
-2. Update `research/literature/index.md` (`ID | Year | Title / Short Name | Source / URL | Verification Tier | One-Line Takeaway | Linked Nodes | Local Path`), increment `method_version`, set `last_updated_by: ksks-refine`, and save `research/method-tree.md`.
-3. Run the bundled linter:
-   - **Linux / macOS**: `python3 <this-skill-dir>/scripts/ksks_tree_lint.py research/method-tree.md --literature research/literature/index.md`
-   - **Windows**: `python <this-skill-dir>/scripts/ksks_tree_lint.py research/method-tree.md --literature research/literature/index.md`
-   - **Manual Fallback**: Verify unique `M-*` IDs, valid `Layer`/`Status`, matching `- **Selected**:` and single `[Selected]` tag on `Confirmed` nodes, non-`N/A` criteria on `Deferred-To-Exp` nodes, valid `Cross-Dependencies`, and verified citations.
-4. Update `research/status.md` (<= 50 lines). Offer the next `Draft` node in `ksks-refine`, or recommend `ksks-review` once core `L1`–`L3` nodes are settled.
+### Step 5 — Silent Interface Check, Lint & Next Step
+1. Check connected modules in `#### Cross-Dependencies` (keeping `M-*` IDs fixed permanently); add new `Draft` sub-nodes or flag affected neighbors `Needs-Revision` if interfaces changed.
+2. Increment `method_version` (`last_updated_by: ksks-refine`) and silently save `research/method-tree.md`, `research/literature/index.md`, and `research/status.md` (<= 50 lines).
+3. Silently run `ksks_tree_lint.py` (`python3` on Linux/macOS, `python` on Windows; or manual 8-point schema check if sandboxed) and fix any formatting defects.
+4. Naturally move to the next undecided module, or once core modules are settled, suggest running `ksks-review` (ideally in a fresh session or second agent) for an independent audit before coding experiments.
 
 ---
 
-## Inlined Canonical Node Block Reminder
+## Canonical On-Disk Node Block Schema (Exact ASCII Markers)
 
 ```markdown
-### M-2.1 <Node Title>
+### M-2.1 <Module Title>
 - **Layer**: L2
 - **Status**: Confirmed
 - **Selected**: <Exact Candidate Name>
@@ -111,7 +93,7 @@ For the active `M-ID`, contrast **2–4 candidates** clearly:
 - **Dependency Boundary**: ...
 
 #### Deferred Experimental Criteria
-- N/A (Required non-empty metric & threshold when `Status: Deferred-To-Exp`)
+- N/A (Write concrete metric & threshold when `Status: Deferred-To-Exp`)
 
 #### Experimental Evidence
 - None yet.

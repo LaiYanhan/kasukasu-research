@@ -22,7 +22,7 @@
 
 ## 核心设计原则
 
-- **研究者决策主权（`STOP & CONFIRM`）**：研究方向、创新点立意、技术取舍、阶段推进与停止标准全部由人类研究者掌控。Agent 绝不会在未经确认的情况下擅自锁定 `[Selected]` 方案或暗中修改 `L0`–`L2` 决策。
+- **研究者决策主权**：研究方向、创新点立意、技术取舍、阶段推进与停止标准全部由人类研究者掌控。Agent 绝不会在未经确认的情况下擅自拍板核心方案或暗中篡改整体方法框架。
 - **Solo 独立技能，纯文本共享状态**：就像住在同一间台场部室、各自却是独立 Solo 而非强制捆绑小队的同好会一样，9 个 `ksks-*` 技能完全自包含——没有总控编排技能、没有后台守护进程、也没有数据库锁死。所有状态均保存在仓库内的 UTF-8 LF 纯文本 Markdown 与 YAML 文件（`research/` 与 `experiments/`）中。
 - **严格的文献防幻觉分级**：采用三层文献获取机制与四级核验标签（`Verified-FullText`、`Verified-Abstract`、`Verified-Metadata`、`Unverified-Memory`）。未经外部核实的记忆线索必须显式标注 `[UNVERIFIED]`，严禁单独作为主选方案或致命审查结论的依据。
 - **防遗忘且不膨胀上下文**：活跃理论审查仅保留单份热文件 `research/review.md`，已结案轮次自动轮转至冷归档 `research/reviews/archive/`（默认不读取）；被推翻的机制及具体失效条件会被蒸馏至 `research/method-tree.md` 底部的 `Dead-Ends & Rejected Decisions (Graveyard)`——相当于给失败路线准备了一个封存妥当的「黑历史小纸箱」，新开会话不用翻旧账也不会重踩同一个坑。
@@ -36,38 +36,38 @@
 </p>
 
 ```text
-[导航顾问]      (?) ksks-ask         只读工作流向导与下一步技能推荐（随时可调用）
+[导航顾问]      (?) ksks-ask         只读工作流问答与下一步建议（随时可调用）
 
 [准备阶段]      (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-                 目标定界与文献摸底     方法主干 (L1/L2)      节点精炼与候选对比
+                 目标定界与文献摸底     整体方法框架设计      具体模块与算法对比
                                                                     │
                                 ┌───────────────────────────────────┘
                                 ▼
 [理论循环]      (D) ksks-review  ◀──────────────▶  (E) ksks-revise
-                只读独立理论审计                    最小冲击层级修订 +
-                (热 review.md + 冷 archive/)        失败路线蒸馏 (Graveyard)
+                只读独立理论审计                    针对性方法修订 +
+                (当前 review.md + 历史归档)          记录已排除路线
                     │
                     ▼ (研究者确认进入实验阶段)
-[实验启动]      (F) ksks-exp-init  (跨会话阶段门控 F1→F2→F3→F4)
+[实验启动]      (F) ksks-exp-init  (基线规划 → 忠实实现与映射 → 冒烟测试 → exp-001)
                     │
                     ▼
 [实验循环]      (G) ksks-exp-analyze  ◀──────────▶  (H) ksks-exp-revise
-                Bug vs 协议 vs 方法三层分诊         受控节点 Diff 与增量实验
+                Bug vs 协议 vs 方法三层分诊         受控对比改动与增量实验
                     │
-                    └──▶ (若触及 L1/L2 核心机制变更：先嵌套 D ↔ E 再执行 H)
+                    └──▶ (若整体方法框架发生大改：先嵌套 D ↔ E 再执行 H)
 ```
 
 | 阶段 | 技能名称 | 核心职责 | 主要产出文件 |
 | :---: | :--- | :--- | :--- |
-| **?** | `ksks-ask` | 只读导航顾问：解释各 `ksks-*` 技能分工与概念，检查当前项目进度并推荐下一步该调用哪个技能 | 无（100% 严格只读） |
-| **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的 `L0` 研究目标、明确非目标与现实约束 | `research/research-goal.md`, `research/literature/index.md` |
-| **B** | `ksks-design` | 设计 `L1`/`L2` 方法论主干、模块职责边界与端到端数据流 | `research/method-tree.md` (`v0.1`) |
-| **C** | `ksks-refine` | 针对单个 `L2`/`L3`/`L4` 节点开展定向文献/参考代码调研与候选方案权衡 | `research/method-tree.md`, `research/literature/*` |
-| **D** | `ksks-review` | 独立、严格只读的 7 维度理论与工程可行性审计，并自动轮转旧轮次审查 | `research/review.md`（历史轮次移入 `reviews/archive/`） |
-| **E** | `ksks-revise` | 按 `L4 → L0` 最小冲击原则分诊审查问题，并将弃用思路蒸馏至 Graveyard | `research/method-tree.md`, `research/review.md` |
-| **F** | `ksks-exp-init` | 跨会话 F1–F4 门控：基线规划、忠实代码实现与节点映射、冒烟测试及 `exp-001` | `research/experiment-plan.md`, 代码库, `experiments/exp-001/` |
-| **G** | `ksks-exp-analyze` | 三层故障分诊：严格区分代码 Bug（标为 `invalid` 且不改方法树）、协议偏差与方法局限 | `experiments/exp-NNN/analysis.md`, 经确认的方法树更新 |
-| **H** | `ksks-exp-revise` | 基于父实验快照 Diff 实施最小代码/配置修改，带多变量混杂警告门控并运行下一轮 `exp-NNN` | `experiments/exp-NNN/`, `experiments/index.md` |
+| **?** | `ksks-ask` | 只读顾问：自然解答技能搭配用法（如跨 Agent 审核）、查看当前进度并建议下一步动作 | 无（只读） |
+| **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的研究目标、明确问题边界与现实算力约束 | `research/research-goal.md`, `research/literature/index.md` |
+| **B** | `ksks-design` | 设计整体方法框架、模块职责划分与端到端训练/推理数据流 | `research/method-tree.md` (`v0.1`) |
+| **C** | `ksks-refine` | 围绕具体待定模块（结构、损失函数、采样策略等）做定向文献/代码对比与方案选型 | `research/method-tree.md`, `research/literature/*` |
+| **D** | `ksks-review` | 独立、严格只读的 7 维度理论与工程可行性审计，自动归档已结案的旧轮次审查 | `research/review.md` |
+| **E** | `ksks-revise` | 与研究者逐条讨论审查意见（优先局部最小改动），并记录排除掉的思路以免日后重踩 | `research/method-tree.md`, `research/review.md` |
+| **F** | `ksks-exp-init` | 分步启动实验：基线与评测规划、忠实代码实现与模块映射、冒烟测试及首轮 `exp-001` | `research/experiment-plan.md`, 代码库, `experiments/exp-001/` |
+| **G** | `ksks-exp-analyze` | 三层故障分诊：严格区分代码 Bug（标为 `invalid` 且不乱改方法树）、评测偏差与方法局限 | `experiments/exp-NNN/analysis.md`, 经确认的方法树更新 |
+| **H** | `ksks-exp-revise` | 基于父实验快照做最小受控修改，防止一次混改多个变量导致无法归因，运行下一轮 `exp-NNN` | `experiments/exp-NNN/`, `experiments/index.md` |
 
 ---
 
@@ -140,7 +140,7 @@ python scripts/install.py --target all --uninstall
 <research-project>/
 ├── research/
 │   ├── status.md                  # <= 50 行的会话启动状态面板
-│   ├── research-goal.md           # 原始想法记录（只追加不覆盖）、L0 目标、非目标与约束
+│   ├── research-goal.md           # 原始想法记录（只追加不覆盖）、研究目标、问题边界与约束
 │   ├── method-tree.md             # 核心方法树（M-* 节点）+ 失败路线墓园（Graveyard）
 │   ├── review.md                  # 【热】当前唯一活跃轮次的理论审查报告
 │   ├── reviews/archive/           # 【冷】已结案的历史审查轮次（默认不读取）
