@@ -8,7 +8,7 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B_(纯标准库)-A5D6A7?style=flat-square&labelColor=2B2B2B)
 ![License](https://img.shields.io/badge/license-MIT-E0E0E0?style=flat-square&labelColor=2B2B2B)
 
-> 「等一下——不是说了不许叫 `kasukasu`（霞霞），要叫 Kasumin（小霞霞）吗！」
+> 「等一下——不是说了不许叫 `kasukasu`（小屑屑），要叫 Kasumin（小霞霞）吗！」
 
 <p align="center">
   <img src="assets/ksks01.jpeg" alt="KasuKasu Research — 把零散灵感整理为结构化研究" width="240" />
