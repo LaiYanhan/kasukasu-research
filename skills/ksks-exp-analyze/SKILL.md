@@ -12,104 +12,103 @@ metadata:
 
 Audit a completed experiment (`experiments/exp-NNN/`) against its frozen `method-snapshot.md`, rigorously separate implementation bugs and protocol mismatches from true methodological limitations, produce `experiments/exp-NNN/analysis.md`, and decide the next controlled action with the researcher.
 
-## Bundled References & Scripts
+## Zero-Error Startup, Scripts & Optional References
 
-- [`references/research-protocol.md`](references/research-protocol.md) — Universal 11 invariants, 4-way evidence labeling, L0 research boundary protection, and Graveyard discipline.
-- [`references/method-tree-schema.md`](references/method-tree-schema.md) — Canonical `research/method-tree.md` schema, `[Superseded]` rules, `Experimental Evidence`, and Graveyard table.
-- [`references/diagnostic-playbook.md`](references/diagnostic-playbook.md) — Mandatory 3-layer failure triage playbook (`Implementation-Bug` vs `Protocol-Mismatch` vs `Method-Limitation` vs `Insufficient-Evidence`) and routing matrix.
-- [`scripts/ksks_method_diff.py`](scripts/ksks_method_diff.py) — Deterministic node-level Method Tree diff utility.
-- [`scripts/ksks_tree_lint.py`](scripts/ksks_tree_lint.py) — Deterministic Method Tree structural and citation linter.
-
----
-
-## Language Mirroring & File Hygiene
-
-- Converse and write diagnostic explanations in the **researcher's active language**.
-- Keep YAML frontmatter keys, classification tokens (`Implementation-Bug`, `Protocol-Mismatch`, `Method-Limitation`, `Insufficient-Evidence`, `Goal-Achieved`), evidence labels (`[Empirical-Fact]`, `[Research-Hypothesis]`, `[Theoretical-Derivation]`, `[Literature-Fact]`), `M-*` / `D-NNN` / `exp-NNN` IDs, and `run-meta.yaml` statuses in **canonical ASCII**.
-- Save all files in **UTF-8 without BOM**, **LF (`\n`)**, with **POSIX (`/`)** paths.
+- **Do NOT read `references/*.md` on startup**: The 3-layer failure triage rules, routing matrix, and `analysis.md` schema are inlined below so Turn 1 runs without extra reference reads.
+- Bundled scripts:
+  - [`scripts/ksks_method_diff.py`](scripts/ksks_method_diff.py) — Deterministic node-level Method Tree diff utility.
+  - [`scripts/ksks_tree_lint.py`](scripts/ksks_tree_lint.py) — Deterministic Method Tree structural and citation linter.
+- Optional deep references (open ONLY for detailed bug/probe checklists; if blocked by a sandbox or symlink boundary, continue directly with the inlined triage rules below without retrying):
+  - [`references/diagnostic-playbook.md`](references/diagnostic-playbook.md)
+  - [`references/research-protocol.md`](references/research-protocol.md)
+  - [`references/method-tree-schema.md`](references/method-tree-schema.md)
+- **Zero-Error Workspace Discovery**: List the project root, `experiments/`, and `research/` first before calling `read_file` so missing folders never trigger errors.
 
 ---
 
-## Role-Based Access Control (RBAC)
+## Core Governance & Role-Based Access Control (RBAC)
 
-- **Reads**:
-  - `experiments/exp-NNN/*` (`run-meta.yaml`, `method-snapshot.md`, `config.yaml`, `results/*`)
-  - `experiments/index.md` and `parent_exp` artifacts (if `parent_exp != None`)
-  - `research/method-tree.md`, `research/experiment-plan.md`, `research/research-goal.md`, `research/status.md`
-  - Relevant codebase modules mapped in `research/experiment-plan.md` (read-only code inspection!)
-- **Writes**:
-  - `experiments/exp-NNN/analysis.md`
-  - `experiments/exp-NNN/run-meta.yaml` (status update to `invalid` ONLY when classified `Implementation-Bug`)
-  - `experiments/index.md`
-  - `research/method-tree.md` (**ONLY after user confirmation AND ONLY for verified `Method-Limitation`, `Deferred-To-Exp` resolution, or `Goal-Achieved` evidence** — NEVER mutate `method-tree.md` on `Implementation-Bug`!)
-  - `research/status.md`
-- **Forbidden**:
-  - Do NOT edit implementation source code (`ksks-exp-revise` performs controlled code fixes).
-  - Do NOT modify `research/research-goal.md` (Invariant 8: failed runs never silently alter `L0` goals; escalate explicitly if `L0` feasibility is in doubt).
-  - Do NOT read `research/reviews/archive/*` unless explicitly requested.
+- **Language Mirroring**: Converse and write diagnostic prose in the **researcher's active language**. Keep YAML keys, classifications (`Implementation-Bug` | `Protocol-Mismatch` | `Method-Limitation` | `Insufficient-Evidence` | `Goal-Achieved`), evidence labels (`[Empirical-Fact]` | `[Research-Hypothesis]` | `[Theoretical-Derivation]` | `[Literature-Fact]`), and IDs (`M-*`, `D-NNN`, `exp-NNN`) in **canonical ASCII**. Write UTF-8 without BOM, LF (`\n`), POSIX `/` paths.
+- **RBAC**:
+  - **Reads** (if present): `experiments/exp-NNN/*`, `experiments/index.md`, `parent_exp/*`, `research/method-tree.md`, `research/experiment-plan.md`, `research/research-goal.md`, `research/status.md`, mapped source code (read-only!).
+  - **Writes**:
+    - `experiments/exp-NNN/analysis.md`
+    - `experiments/exp-NNN/run-meta.yaml` (`status: invalid` ONLY on `Implementation-Bug`)
+    - `experiments/index.md` and `research/status.md`
+    - `research/method-tree.md` (**ONLY after user confirmation AND ONLY for verified `Method-Limitation`, `Deferred-To-Exp` resolution, or `Goal-Achieved` evidence — NEVER mutate `method-tree.md` on `Implementation-Bug`!**)
+  - **Forbidden**: Do NOT edit implementation code (`ksks-exp-revise` owns fixes), modify `research/research-goal.md` (`L0` escalates to `ksks-explore`), or read `research/reviews/archive/*` unless asked.
 
 ---
 
 ## Execution Workflow
 
-### Step 1 — Lineage Check & `[Empirical-Fact]` Summary
-1. Identify the target `exp-NNN` (latest completed run in `experiments/index.md` unless specified by user) and inspect `run-meta.yaml`, `config.yaml`, `method-snapshot.md`, and `results/*`.
-2. If `parent_exp` exists, optionally run `ksks_method_diff.py` to confirm exact methodological lineage and check `multi_variable_warning`:
-   - **Linux / macOS**:
-     ```bash
-     python3 <this-skill-dir>/scripts/ksks_method_diff.py experiments/<parent-exp>/method-snapshot.md experiments/<exp-NNN>/method-snapshot.md
-     ```
-   - **Windows**:
-     ```powershell
-     python <this-skill-dir>/scripts/ksks_method_diff.py experiments/<parent-exp>/method-snapshot.md experiments/<exp-NNN>/method-snapshot.md
-     ```
-   - **Manual Sandbox Fallback**: Compare `### M-*` blocks between both snapshots directly if shell execution is unavailable.
-3. Present a concise quantitative summary labeled `[Empirical-Fact]`: primary metrics vs. baselines and `parent_exp`, seed mean/variance, training curves, and logged intermediate node probes.
+### Step 1 — Non-Failing Lineage Check & `[Empirical-Fact]` Summary
+1. List `experiments/`:
+   - **Graceful Stage-Mismatch Fast-Path**: If no `experiments/exp-NNN/` exists yet, explain concisely that no formal experiment snapshot is archived yet and recommend `ksks-exp-init` (or offer quick informal feedback on raw metrics pasted in chat without touching `method-tree.md`).
+2. Read target `exp-NNN` (`run-meta.yaml`, `config.yaml`, `method-snapshot.md`, `results/*`). If `parent_exp` exists, verify lineage via `ksks_method_diff.py`:
+   - **Linux / macOS**: `python3 <this-skill-dir>/scripts/ksks_method_diff.py experiments/<parent-exp>/method-snapshot.md experiments/<exp-NNN>/method-snapshot.md`
+   - **Windows**: `python <this-skill-dir>/scripts/ksks_method_diff.py experiments/<parent-exp>/method-snapshot.md experiments/<exp-NNN>/method-snapshot.md`
+   - **Manual Fallback**: Compare `### M-*` blocks directly if shell execution is unavailable.
+3. Summarize quantitative `[Empirical-Fact]` results: metrics vs. baselines and `parent_exp`, seed variance, curves, and intermediate node probes.
 
-**Completion Criterion**: Empirical facts and multi-variable attribution context established without speculation.
+**Completion Criterion**: Empirical facts and multi-variable attribution state established cleanly.
 
-### Step 2 — Three-Layer Failure Triage (`references/diagnostic-playbook.md`)
-Read [`references/diagnostic-playbook.md`](references/diagnostic-playbook.md) and execute all three audit layers in strict order:
+### Step 2 — Mandatory Three-Layer Failure Triage (In Strict Order!)
+Never blame or edit `research/method-tree.md` until Layers 1 and 2 pass:
 1. **Layer 1 — Implementation Fidelity & Bug Audit**:
-   - Inspect the source files in `research/experiment-plan.md` (`Node-to-Code Mapping Table`) and `config.yaml` against `experiments/exp-NNN/method-snapshot.md`.
-   - Check for detached gradients (`.detach()`, `no_grad`), wrong loss sign/scale, inverted masks, broadcasting bugs, data leakage, missing `eval()` mode, or unexecuted branches.
+   - Compare source files in `research/experiment-plan.md` (`Node-to-Code Mapping Table`) and `config.yaml` line-by-line against `experiments/exp-NNN/method-snapshot.md`.
+   - Check for accidental `.detach()` / `no_grad`, wrong loss sign/scale, inverted padding/causal masks, silent tensor broadcasting, data leakage, forgotten `eval()` mode, or unexecuted branches.
 2. **Layer 2 — Protocol & Baseline Fairness Audit**:
-   - Check gradient-step/token budget parity, seed variance, preprocessing alignment, and multi-variable confounding (`changed_nodes >= 2`).
-3. **Layer 3 — Node-Level Method Decomposition** (only after Layers 1 & 2 pass):
-   - Isolate which specific `M-ID` fails its expected intermediate behavior, or evaluate `#### Deferred Experimental Criteria` for `Deferred-To-Exp` nodes.
-   - Check whether logs are sufficient to prove the culprit node (`Method-Limitation`) or require a cheap isolating probe (`Insufficient-Evidence`).
+   - Check step/token budget parity, seed variance, preprocessing alignment, and multi-variable confounding (`changed_nodes >= 2` in `run-meta.yaml`).
+3. **Layer 3 — Node-Level Method Decomposition**:
+   - Isolate which `M-ID` fails its expected intermediate behavior, or evaluate `#### Deferred Experimental Criteria` on `Deferred-To-Exp` nodes.
+   - If logs cannot isolate which coupled node failed, classify as `Insufficient-Evidence` and design a cheap single-variable `diagnostic` probe.
 
-**Completion Criterion**: Root cause localized to Layer 1 (`Implementation-Bug`), Layer 2 (`Protocol-Mismatch`), Layer 3 (`Method-Limitation` / `Insufficient-Evidence`), or `Goal-Achieved`.
+**Completion Criterion**: Root cause localized to `Implementation-Bug`, `Protocol-Mismatch`, `Insufficient-Evidence`, `Method-Limitation`, or `Goal-Achieved`.
 
 ### Step 3 — Classification & `STOP & CONFIRM` Triage Gate
-Present your structured diagnosis (strictly separating `[Empirical-Fact]` from `[Research-Hypothesis]`) and proposed classification:
-- **If `Implementation-Bug`**: Show exact file/line defect causing discrepancy from `method-snapshot.md`. Propose marking `exp-NNN` as `status: invalid`, keeping `research/method-tree.md` **completely untouched**, and routing to `ksks-exp-revise` (`bug-fix` mode).
-- **If `Protocol-Mismatch`**: Specify protocol alignment fix without altering `method-tree.md`.
-- **If `Insufficient-Evidence`**: Propose one cheap, single-variable diagnostic micro-experiment (`ksks-exp-revise` in `diagnostic` mode) before mutating `method-tree.md`.
-- **If `Method-Limitation`**:
-  - Check existing `[Candidate]` backups in the culprit `M-ID` first and verify non-collision with `Graveyard` `D-NNN` entries.
-  - Explain trade-offs of activating a backup `[Candidate]` vs. introducing a new candidate (one node decision cluster per turn).
+Present your diagnosis (separating `[Empirical-Fact]` from `[Research-Hypothesis]`):
+- **`Implementation-Bug`**: Cite exact file/symbol defect; propose marking `exp-NNN` `status: invalid`, keeping `research/method-tree.md` **untouched**, and routing to `ksks-exp-revise` (`bug-fix`).
+- **`Protocol-Mismatch`**: Propose protocol alignment fix without altering `method-tree.md`.
+- **`Insufficient-Evidence`**: Propose one single-variable diagnostic micro-run (`ksks-exp-revise --mode diagnostic`).
+- **`Method-Limitation`**: Check retained `[Candidate]` backups in the culprit `M-ID` first (verifying non-collision with `Graveyard` `D-NNN`) and explain trade-offs.
 
-> **STOP & CONFIRM**: Wait for explicit researcher confirmation on the triage classification and next action before mutating `research/method-tree.md` or marking a run `invalid`.
+> **STOP & CONFIRM**: Wait for explicit researcher approval on the classification and next action before mutating `research/method-tree.md` or marking `exp-NNN` `invalid`.
 
-**Completion Criterion**: Researcher confirms classification and revision plan.
-
-### Step 4 — Persist `analysis.md`, Conditional Tree Updates & Routing
-1. Write `experiments/exp-NNN/analysis.md` with YAML frontmatter (`exp_id`, `parent_exp`, `method_version`, `classification`, `recommended_next`) and four required sections:
-   - `## 1. Observed Facts` (`[Empirical-Fact]` metrics, variance, and intermediate diagnostics)
-   - `## 2. Three-Layer Failure Triage & Causal Hypotheses` (Layer 1 Code/Config Audit, Layer 2 Protocol Fairness, Layer 3 Node Decomposition)
-   - `## 3. Verified Conclusions` (what is proven vs. still unverified)
-   - `## 4. Confirmed Decision & Routing` (user-confirmed action and exact next `ksks-*` parameters)
-2. Apply classification-specific updates:
-   - **`Implementation-Bug`**: Update `experiments/exp-NNN/run-meta.yaml` to `status: invalid`, mark `invalid` in `experiments/index.md`, and **verify `research/method-tree.md` was NOT modified**.
-   - **Confirmed `Method-Limitation` / `Deferred-To-Exp` Resolution**:
-     - Update `research/method-tree.md`: append concise factual outcome under `#### Experimental Evidence`, transition failed `[Selected]` choice to `[Superseded]` with exact empirical failure regime, append cross-module lessons to `## Dead-Ends & Rejected Decisions (Graveyard)` (`D-NNN`), and increment `method_version`.
-     - Run `ksks_tree_lint.py`:
-       - **Linux / macOS**: `python3 <this-skill-dir>/scripts/ksks_tree_lint.py research/method-tree.md --literature research/literature/index.md`
-       - **Windows**: `python <this-skill-dir>/scripts/ksks_tree_lint.py research/method-tree.md --literature research/literature/index.md`
-       - **Manual Fallback**: Verify all 8 checks in `references/method-tree-schema.md`.
+### Step 4 — Write `analysis.md`, Conditional Tree Updates & Routing
+1. Write `experiments/exp-NNN/analysis.md` using the canonical template below.
+2. Apply confirmed updates:
+   - **`Implementation-Bug`**: Set `status: invalid` in `run-meta.yaml` and `experiments/index.md`; **do NOT touch `research/method-tree.md`**.
+   - **Confirmed `Method-Limitation` / `Deferred-To-Exp` Resolution**: Append `#### Experimental Evidence`, move failed `[Selected]` choice to `[Superseded]` with exact failure regime, append cross-module dead-ends to `Graveyard` (`D-NNN`), increment `method_version`, and run `ksks_tree_lint.py` (`python3` on Linux/macOS, `python` on Windows; manual 8-point check fallback).
 3. Update `experiments/index.md` and `research/status.md` (<= 50 lines).
-4. **Next-Skill Routing**:
-   - `Implementation-Bug`, `Protocol-Mismatch`, `Insufficient-Evidence` (`diagnostic`), or confirmed `L3`/`L4` updates -> Recommend `ksks-exp-revise`.
-   - Major `L1`/`L2` core mechanism shifts -> Recommend running the nested theory loop (`ksks-review` <-> `ksks-revise`) before `ksks-exp-revise`.
-   - `L0` feasibility doubted -> Surface explicit escalation prompt for `ksks-explore`.
+4. Route: `bug-fix` / `diagnostic` / `L3`–`L4` changes -> `ksks-exp-revise`; `L1`/`L2` mechanism shifts -> nested `ksks-review` <-> `ksks-revise` before `ksks-exp-revise`; `L0` doubts -> explicit escalation prompt for `ksks-explore`.
+
+---
+
+## Inlined Canonical `experiments/exp-NNN/analysis.md` Schema
+
+```markdown
+---
+exp_id: exp-001
+parent_exp: None
+method_version: v0.3
+classification: Implementation-Bug | Protocol-Mismatch | Method-Limitation | Insufficient-Evidence | Goal-Achieved
+recommended_next: ksks-exp-revise
+---
+
+# Experiment Diagnostic Analysis — `exp-001`
+
+## 1. Observed Facts
+- `[Empirical-Fact]` metrics, variance, curves, and intermediate node diagnostics.
+
+## 2. Three-Layer Failure Triage & Causal Hypotheses
+- **Layer 1 — Implementation Fidelity & Bug Audit**: ...
+- **Layer 2 — Protocol & Baseline Fairness**: ...
+- **Layer 3 — Node-Level Method Decomposition**: ...
+
+## 3. Verified Conclusions
+- What is proven vs. still unverified.
+
+## 4. Confirmed Decision & Routing
+- User-confirmed action, `method-tree.md` status (updated vs. intentionally untouched), and next `ksks-*` parameters.
+```

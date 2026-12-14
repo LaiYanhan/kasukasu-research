@@ -86,9 +86,22 @@ Every formal or diagnostic experiment `experiments/exp-NNN/` MUST record:
 
 ---
 
-## 2. Helper Script Invocation & Sandbox Fallback
+## 2. Zero-Error Startup, Sandbox Resilience & Stage Handoffs
 
+### 2.1 Zero-Error Workspace Inspection
+- Before reading `research/*.md` or `experiments/*`, inspect the project root directory first (using a non-failing root directory listing or glob).
+- If `research/` or `experiments/` does not exist yet, treat the workspace immediately as **uninitialized** — do NOT invoke `read_file` or `ls` on non-existent paths (`research/research-goal.md`, `research/`), avoiding noisy `file does not exist` tool errors.
+
+### 2.2 On-Demand Reference Loading & Symlink Boundary Fallback
+- Every `SKILL.md` inlines its essential rules and canonical templates so Turn 1 never blocks on extra `read_file` calls to `references/*.md`.
+- Load `references/*.md` only on demand for edge-case rules or deep audit checklists. If reading `references/*.md` fails due to an agent sandbox or cross-directory symlink protection rule (for example, when installed via symlink instead of `--copy`), **do NOT retry or stall** — proceed immediately using the inlined contract inside `SKILL.md`.
+
+### 2.3 Graceful Stage-Mismatch Handoffs
+- Researchers frequently invoke an adjacent skill (e.g., calling `ksks-design` with a raw, unscoped inspiration on an empty repo).
+- Never stall in internal protocol conflict or refuse to help. Deliver immediate Turn-1 value (e.g., verify the user's seed paper, map 2–3 directions, and ask one clarifying `L0` question) while adding a concise one-line tip recommending the canonical stage skill (`ksks-explore`, `ksks-ask`, etc.) for subsequent turns.
+
+### 2.4 Helper Script Invocation & Sandbox Fallback
 Skill-bundled Python helper scripts live inside the active skill's own `scripts/` folder and use only the Python 3.9+ standard library:
 - On **Linux / macOS**, invoke with `python3 <skill-dir>/scripts/<script_name>.py ...` (falling back to `python` if `python3` is aliased to `python`).
 - On **Windows**, invoke with `python <skill-dir>/scripts/<script_name>.py ...` (or `py -3`).
-- **Manual Fallback**: If shell execution is disabled or restricted by a read-only/sandboxed environment, notify the user in one line and apply the deterministic validation, rotation, snapshotting, or node-diff rules manually by strictly following the structural contracts in `references/method-tree-schema.md` and `references/artifact-schemas.md`.
+- **Manual Fallback**: If shell execution or access to `<skill-dir>/scripts/` is restricted by a sandbox, notify the user in one line and apply the validation, rotation, snapshotting, or node-diff rules manually using the canonical contracts inlined in `SKILL.md`.

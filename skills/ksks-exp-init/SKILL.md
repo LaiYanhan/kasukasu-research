@@ -12,100 +12,123 @@ metadata:
 
 Bridge approved methodology (`research/method-tree.md`) into a reproducible experiment plan (`research/experiment-plan.md`), faithful baseline + method codebase with explicit Node-to-Code mapping, verified smoke test, and initial experiment (`experiments/exp-001/`) across multi-session phase gates.
 
-## Bundled References & Scripts
+## Zero-Error Startup, Scripts & Optional References
 
-- [`references/research-protocol.md`](references/research-protocol.md) — Universal 11 invariants, strict implementation fidelity (Invariant 9), traceability (Invariant 10), and RBAC.
-- [`references/method-tree-schema.md`](references/method-tree-schema.md) — Canonical `research/method-tree.md` structure for reading `[Selected]` and `Deferred-To-Exp` specs.
-- [`references/artifact-schemas.md`](references/artifact-schemas.md) — Exact templates for `research/experiment-plan.md`, `experiments/index.md`, and `experiments/exp-001/run-meta.yaml`.
-- [`scripts/ksks_exp_snapshot.py`](scripts/ksks_exp_snapshot.py) — Allocates `experiments/exp-001/`, snapshots `method-tree.md`, records git SHA, and writes `run-meta.yaml`.
-
----
-
-## Language Mirroring & File Hygiene
-
-- Converse and write plan prose in the **researcher's active language**.
-- Keep YAML keys, table headers, `M-*` node IDs, `exp-001` identifiers, and `run-meta.yaml` status enums (`planned`, `smoke-passed`, `running`, `completed`, `invalid`) in **canonical ASCII**.
-- Save all Markdown/YAML/code files in **UTF-8 without BOM**, **LF (`\n`)**, with **POSIX (`/`)** relative paths.
+- **Do NOT read `references/*.md` on startup**: Canonical schemas for `experiment-plan.md`, `run-meta.yaml`, and `experiments/index.md` are inlined below so Turn 1 runs without extra reference reads.
+- Bundled snapshot helper (run in Phase F2):
+  - [`scripts/ksks_exp_snapshot.py`](scripts/ksks_exp_snapshot.py)
+- Optional deep references (open ONLY for edge-case lookups; if blocked by a sandbox or symlink boundary, continue directly with the inlined templates below without retrying):
+  - [`references/research-protocol.md`](references/research-protocol.md)
+  - [`references/method-tree-schema.md`](references/method-tree-schema.md)
+  - [`references/artifact-schemas.md`](references/artifact-schemas.md)
+- **Zero-Error Workspace Discovery**: List the project root first, then list `research/` and `experiments/` only if they exist — never call `read_file` on missing optional files (`review.md`, `experiment-plan.md`, `exp-001/run-meta.yaml`).
 
 ---
 
-## Strict Role-Based Access Control (READ-ONLY ON METHOD TREE)
+## Strict RBAC (Read-Only on Method Tree) & Language Mirroring
 
-- **Reads**: `research/method-tree.md`, `research/research-goal.md`, `research/review.md` (if present), `research/experiment-plan.md` (on resume), `experiments/exp-001/run-meta.yaml` (on resume), existing codebase.
-- **Writes**:
-  - `research/experiment-plan.md`
-  - Research implementation codebase
-  - `experiments/exp-001/*` (`method-snapshot.md`, `run-meta.yaml`, `config.yaml`, `results/*`)
-  - `experiments/index.md`
-  - `research/status.md`
-- **STRICTLY FORBIDDEN**:
-  - **NEVER modify `research/method-tree.md` or `research/research-goal.md`.**
-  - **NEVER silently invent algorithmic mechanisms** when a `Confirmed` node is mathematically under-specified — halt coding and surface the specification gap to the user!
-  - Do NOT read `research/reviews/archive/*` unless explicitly requested.
+- **Language Mirroring**: Converse and write plan prose in the **researcher's active language**. Keep YAML keys, table headers, `M-*` node IDs, `exp-001` identifiers, and `run-meta.yaml` status enums (`planned`, `smoke-passed`, `running`, `completed`, `invalid`) in **canonical ASCII**. Write UTF-8 without BOM, LF (`\n`), POSIX `/` paths.
+- **RBAC**:
+  - **Reads** (if present): `research/method-tree.md`, `research/research-goal.md`, `research/review.md`, `research/experiment-plan.md`, `experiments/exp-001/run-meta.yaml`, existing codebase.
+  - **Writes**: `research/experiment-plan.md`, project codebase, `experiments/exp-001/*`, `experiments/index.md`, `research/status.md`.
+  - **FORBIDDEN**: **NEVER modify `research/method-tree.md` or `research/research-goal.md`.** **NEVER silently invent algorithmic mechanisms** when a `Confirmed` node is under-specified — halt coding and surface the gap! Never read `research/reviews/archive/*` unless asked.
 
 ---
 
 ## Multi-Session Phase Detection & Pre-Flight Check
 
-On invocation, auto-detect the active phase so multi-hour GPU workflows resume seamlessly across sessions:
-1. **Pre-Flight Check (First Entry)**:
-   - Verify `research/method-tree.md` has `Confirmed` (or `Deferred-To-Exp`) core `L1`–`L3` nodes. If critical nodes are still `Draft`, pause and advise finishing `ksks-refine`.
-   - If `research/review.md` exists and contains `Severity: Blocker` with `Status: Open`, **STOP & CONFIRM**: warn the user and proceed only if explicitly overridden.
-2. **Auto-Resume Routing**:
-   - No `research/experiment-plan.md` (or unconfirmed) -> Start at **Phase F1**.
-   - Plan confirmed, no `experiments/exp-001/run-meta.yaml` -> Resume at **Phase F2**.
-   - `exp-001/run-meta.yaml` has `status: planned` or `smoke-passed` -> Resume at **Phase F3**.
-   - `exp-001/run-meta.yaml` has `status: running` (training finished or awaiting log check) -> Resume at **Phase F4**.
+1. **Graceful Stage-Mismatch Check**:
+   - If `research/method-tree.md` does not exist yet, explain in two lines that `ksks-exp-init` requires a confirmed `method-tree.md` and recommend starting with `ksks-explore` -> `ksks-design` (or `ksks-ask` for status guidance).
+   - If critical `L1`–`L3` nodes in `method-tree.md` are still `Draft`, pause and recommend finishing `ksks-refine`.
+   - If `research/review.md` exists with `Severity: Blocker` + `Status: Open`, **`STOP & CONFIRM`**: warn the user and proceed only if explicitly overridden.
+2. **Auto-Resume Phase Routing**:
+   - No confirmed `research/experiment-plan.md` -> **Phase F1**.
+   - Plan confirmed, no `experiments/exp-001/run-meta.yaml` -> **Phase F2**.
+   - `exp-001/run-meta.yaml` has `status: planned` or `smoke-passed` -> **Phase F3**.
+   - `exp-001/run-meta.yaml` has `status: running` -> **Phase F4** (archive results once training completes).
 
 ---
 
 ## Phase-Gated Execution Workflow
 
 ### Phase F1 — Baseline Survey & Experiment Plan (`STOP & CONFIRM` — Gate 1)
-1. Inspect `research/research-goal.md`, `research/method-tree.md`, existing local code, and hardware environment (available GPUs/CPUs, disk, installed frameworks).
-2. Verify reproducible baseline implementations and official evaluation protocols (using the 3-tier acquisition rules in `references/research-protocol.md` when external repos/papers are needed).
-3. Draft Sections 1–4 of `research/experiment-plan.md` (`references/artifact-schemas.md`):
-   - `1. Core Hypothesis Verification Matrix` (including quantitative probes for any `Deferred-To-Exp` nodes).
-   - `2. Baselines & Reproducibility Sources` (budget & fairness parity notes).
-   - `3. Datasets, Metrics & Fixed Controls` (splits, seeds).
-   - `4. Compute Budget & Runtime Environment` (smoke command vs. formal launch command).
-4. **STOP & CONFIRM (Gate 1)**: Present the baseline choices, fairness controls, metrics, and compute budget; wait for explicit user approval before writing implementation code.
-
-**Completion Criterion**: Researcher confirms `research/experiment-plan.md` Sections 1–4.
+1. Inspect `research-goal.md`, `method-tree.md`, local codebase, and hardware environment (GPUs/CPUs, disk, installed frameworks).
+2. Verify reproducible baselines and official evaluation protocols (cap external verification lookups at 2–3 focused searches).
+3. Draft Sections 1–4 of `research/experiment-plan.md` (template below).
+4. **`STOP & CONFIRM` (Gate 1)**: Present baselines, fairness controls, metrics, and compute budget; wait for explicit user approval before writing implementation code.
 
 ### Phase F2 — Faithful Implementation, Node-to-Code Map & Snapshot
-1. Implement (or integrate into existing codebase) the data pipeline, baselines, and `[Selected]` mechanisms from `research/method-tree.md`:
-   - **Fidelity Guardrail**: Every equation, normalization, loss sign, gradient boundary, and conditioning input MUST match `method-tree.md`. If you hit an unspecified theoretical choice that affects algorithmic behavior, **STOP immediately** and ask the user (or route back to `ksks-refine`).
-   - Add lightweight intermediate logging for node-level diagnostics (e.g., loss components, representation norms/entropy, gradient norms).
-2. Populate `## 5. Node-to-Code Mapping Table` in `research/experiment-plan.md` linking every implemented `M-ID` and `[Selected]` choice to its exact `Code File & Symbol` and `Config Key`.
-3. Create the `exp-001` snapshot and metadata using the bundled helper script:
-   - **Linux / macOS**:
-     ```bash
-     python3 <this-skill-dir>/scripts/ksks_exp_snapshot.py --mode init --research-dir research --exp-dir experiments
-     ```
-   - **Windows**:
-     ```powershell
-     python <this-skill-dir>/scripts/ksks_exp_snapshot.py --mode init --research-dir research --exp-dir experiments
-     ```
-   - **Manual Sandbox Fallback**: If script execution is unavailable, create `experiments/exp-001/results/`, copy `research/method-tree.md` verbatim to `experiments/exp-001/method-snapshot.md`, and write `experiments/exp-001/run-meta.yaml` per `references/artifact-schemas.md`.
-4. Save the exact initial hyperparameter configuration to `experiments/exp-001/config.yaml`.
-
-**Completion Criterion**: Faithful code implemented, Node-to-Code map complete, and `experiments/exp-001/` initialized (`status: planned`).
+1. Implement data pipeline, baselines, and `[Selected]` mechanisms from `research/method-tree.md`:
+   - **Fidelity Guardrail**: Equations, normalizations, loss signs, and gradient boundaries MUST match `method-tree.md`. Halt immediately and ask the user if any node lacks critical specs.
+   - Include lightweight intermediate node diagnostics (loss components, representation rank/norms, gradient norms).
+2. Populate `## 5. Node-to-Code Mapping Table` in `research/experiment-plan.md`.
+3. Allocate `experiments/exp-001/`:
+   - **Linux / macOS**: `python3 <this-skill-dir>/scripts/ksks_exp_snapshot.py --mode init --research-dir research --exp-dir experiments`
+   - **Windows**: `python <this-skill-dir>/scripts/ksks_exp_snapshot.py --mode init --research-dir research --exp-dir experiments`
+   - **Manual Fallback**: Create `experiments/exp-001/results/`, copy `research/method-tree.md` to `experiments/exp-001/method-snapshot.md`, and write `run-meta.yaml` per template below.
+4. Save exact hyperparameters and fixed seeds to `experiments/exp-001/config.yaml`.
 
 ### Phase F3 — Smoke Test & Formal Launch Gate (`STOP & CONFIRM` — Gate 2)
-1. Execute a fast end-to-end smoke test (1–2 mini-batches + evaluation pass) verifying:
-   - Tensor shapes and device placement across all mapped `M-*` modules.
-   - Finite loss values (no NaN/Inf) and **non-zero gradients** reaching every trainable `[Selected]` module.
-   - Checkpoint and structured metric output into `experiments/exp-001/results/` (clean up temporary smoke artifacts afterward).
-2. Update `experiments/exp-001/run-meta.yaml` to `status: smoke-passed`.
-3. **STOP & CONFIRM (Gate 2)**: Report the smoke test diagnostics (shapes, loss, gradient check) and show the exact formal launch command and expected runtime. Ask whether the agent should launch the run directly or hand off the command for the user's GPU scheduler/terminal.
-4. Upon approval, record `launch_command` and set `status: running` in `experiments/exp-001/run-meta.yaml`, initialize `experiments/index.md` (`exp-001 | None | init | ... | running`), and update `research/status.md`.
-   - If the job runs asynchronously for hours, pause cleanly here and tell the user to re-invoke `ksks-exp-init` once training finishes to complete Phase F4.
-
-**Completion Criterion**: Smoke test passed, user approved launch, and `exp-001` running or completed.
+1. Run a fast 1–2 mini-batch smoke test verifying shapes, finite loss (no NaN/Inf), **non-zero gradients** across every trainable `[Selected]` module, and metric output; set `status: smoke-passed` in `run-meta.yaml`.
+2. **`STOP & CONFIRM` (Gate 2)**: Report smoke diagnostics and exact formal launch command + estimated runtime. Ask whether to launch directly or hand off the command.
+3. On approval, record `launch_command` and `status: running` in `run-meta.yaml`, initialize `experiments/index.md`, and update `research/status.md`. (Pause cleanly here for multi-hour GPU jobs.)
 
 ### Phase F4 — Result Archiving & Handoff
-1. Once `exp-001` finishes, verify final logs and archive structured summary metrics (JSON/CSV), key learning-curve summaries, and plots into `experiments/exp-001/results/`.
-2. Update `experiments/exp-001/run-meta.yaml` to `status: completed`.
-3. Update `experiments/index.md` with primary factual metrics and update `research/status.md` (<= 50 lines).
-4. Recommend `ksks-exp-analyze` next to perform structured 3-layer diagnostics on `experiments/exp-001/`.
+1. Archive final metrics (JSON/CSV), log summaries, and plots into `experiments/exp-001/results/`.
+2. Set `status: completed` in `run-meta.yaml`, update `experiments/index.md` and `research/status.md` (<= 50 lines), and recommend `ksks-exp-analyze`.
+
+---
+
+## Inlined Canonical Artifact Templates
+
+### 1. `research/experiment-plan.md`
+```markdown
+---
+target_method_version: v0.3
+last_updated: YYYY-MM-DD
+last_updated_by: ksks-exp-init
+---
+
+# Experiment Plan
+
+## 1. Core Hypothesis Verification Matrix
+| Hypothesis ID | Linked Nodes | Claim to Test | Primary Metric | Success / Falsification Criterion |
+| :--- | :--- | :--- | :--- | :--- |
+| H1 | `M-1`, `M-2.1` | ... | ... | ... |
+
+## 2. Baselines & Reproducibility Sources
+| Baseline | Role | Code / Checkpoint Source | Fairness & Budget Notes |
+| :--- | :--- | :--- | :--- |
+| ... | Primary | Official repo / local path | Matched steps & capacity |
+
+## 3. Datasets, Metrics & Fixed Controls
+- **Datasets & Splits**: ...
+- **Evaluation Metrics**: ...
+- **Fixed Seeds & Controls**: ...
+
+## 4. Compute Budget & Runtime Environment
+- **Hardware / GPU**: ...
+- **Smoke Test Command**: ...
+- **Formal Launch Command Template**: ...
+
+## 5. Node-to-Code Mapping Table
+| Node ID | Selected | Code File & Symbol | Config Key |
+| :--- | :--- | :--- | :--- |
+| `M-2.1` | `GRU` | `src/models/encoder.py::GRUEncoder` | `model.encoder=gru` |
+```
+
+### 2. `experiments/exp-001/run-meta.yaml` & `experiments/index.md`
+```yaml
+exp_id: exp-001
+parent_exp: None
+run_mode: init
+method_version: v0.3
+method_snapshot: method-snapshot.md
+code_git_commit: "<sha-or-non-git>"
+code_git_dirty: false
+changed_nodes: []
+multi_variable_warning: false
+launch_command: ""
+status: planned
+```
+`experiments/index.md` columns: `| Exp ID | Parent Exp | Mode | Method Version | Changed Nodes | Status | Primary Metrics | One-Line Takeaway |`.

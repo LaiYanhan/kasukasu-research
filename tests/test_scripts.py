@@ -433,6 +433,20 @@ See [outside](../shared/foo.md) and [missing](references/missing.md).
                 self.assertEqual(scode, 0)
                 self.assertTrue((fake_home / ".agents" / "skills" / "ksks-explore").is_symlink())
 
+                # Simulate npx skills default cross-dir symlink into ~/.gemini/config/skills
+                agy_skills_dir = fake_home / ".gemini" / "config" / "skills"
+                agy_skills_dir.mkdir(parents=True, exist_ok=True)
+                os.symlink(
+                    str(fake_home / ".agents" / "skills" / "ksks-design"),
+                    str(agy_skills_dir / "ksks-design"),
+                    target_is_directory=True,
+                )
+                doc_sym = install.run_doctor(REPO_ROOT, home=fake_home)
+                self.assertTrue(
+                    any("uses symlinks pointing outside" in w for w in doc_sym["duplicate_warnings"]),  # type: ignore[union-attr]
+                    msg=f"Expected cross-dir symlink warning, got: {doc_sym['duplicate_warnings']}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

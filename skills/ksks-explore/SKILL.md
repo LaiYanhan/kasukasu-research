@@ -12,88 +12,128 @@ metadata:
 
 Turn an initial or evolving CS/AI research idea into a verified, sharply bounded `L0` research goal (`research/research-goal.md`) backed by a structured bibliography (`research/literature/index.md`).
 
-## Bundled References
+## Zero-Error Startup & Optional References
 
-Read on demand when executing this workflow:
-- [`references/research-protocol.md`](references/research-protocol.md) — Universal 11 invariants, 3-tier literature acquisition, verification tiers, and language mirroring rules.
-- [`references/artifact-schemas.md`](references/artifact-schemas.md) — Exact Markdown schemas for `research/research-goal.md`, `research/literature/index.md`, and `research/status.md`.
-
----
-
-## Language Mirroring & File Hygiene
-
-- Converse with the researcher and write analytical prose in the **researcher's active language** (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
-- Keep all YAML frontmatter keys, numbered section headings, paper IDs (`P001`), layer tags (`L0`), verification tier tokens (`Verified-FullText`, `Verified-Abstract`, `Verified-Metadata`, `Unverified-Memory`), and `[UNVERIFIED]` markers in **canonical ASCII**.
-- Write all artifacts in **UTF-8 without BOM**, **LF (`\n`)** line endings, and **POSIX (`/`)** relative paths.
+- **Do NOT read `references/*.md` on startup**: All essential rules and canonical templates for `research-goal.md`, `literature/index.md`, and `status.md` are inlined below so Turn 1 starts immediately with zero extra file reads.
+- Optional deep references (open ONLY if you need secondary artifact details; if blocked by a sandbox or symlink protection rule, continue immediately using the inlined templates below without retrying):
+  - [`references/research-protocol.md`](references/research-protocol.md)
+  - [`references/artifact-schemas.md`](references/artifact-schemas.md)
+- **Zero-Error Workspace Discovery**: List the project root directory first (avoid calling `read_file` or `ls` on `research/...` before checking whether `research/` exists). If `research/` does not exist yet, treat the workspace as a brand-new project with zero tool errors.
 
 ---
 
-## Role-Based Access Control (RBAC)
+## Core Governance & Role-Based Access Control (RBAC)
 
-- **Reads**: User prompt/ideas, `research/status.md` (if present), `research/research-goal.md` (if present), `research/literature/index.md` and `research/literature/papers/` (if present).
-- **Writes** (only as specified below):
-  - `research/research-goal.md`
-  - `research/literature/index.md` and `research/literature/notes/Pxxx-<slug>.md`
-  - `research/status.md`
-- **Forbidden**:
-  - Do NOT create or modify `research/method-tree.md`, `research/review.md`, `research/experiment-plan.md`, `experiments/`, or implementation source code.
-  - Do NOT read `research/reviews/archive/` unless the user explicitly asks to inspect historical reviews.
+- **Language Mirroring**: Converse and write analytical prose in the **researcher's active language** (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English). Keep YAML keys, numbered section headings, paper IDs (`P001`), layer tags (`L0`), verification tiers (`Verified-FullText`, `Verified-Abstract`, `Verified-Metadata`, `Unverified-Memory`), and `[UNVERIFIED]` markers in **canonical ASCII**. Write UTF-8 without BOM, LF (`\n`), POSIX `/` paths.
+- **RBAC**:
+  - **Reads** (only if `research/` exists): `research/status.md`, `research/research-goal.md`, `research/literature/index.md`, `research/literature/papers/*`.
+  - **Writes**: `research/research-goal.md`, `research/literature/index.md` (+ `research/literature/notes/Pxxx-<slug>.md`), `research/status.md`.
+  - **Forbidden**: Never create or edit `research/method-tree.md`, `research/review.md`, `research/experiment-plan.md`, `experiments/`, or source code. Never read `research/reviews/archive/*` unless explicitly asked.
 
 ---
 
 ## Execution Workflow
 
-### Step 1 — Load Context & Preserve Verbatim Original Idea
-1. Inspect `research/status.md`, `research/research-goal.md`, and `research/literature/index.md` if they already exist.
-2. Record the user's raw research idea **verbatim** (timestamped, never paraphrased or overwritten) under `## 1. Original Idea (Append-Only)` in your working draft of `research/research-goal.md`.
-   - If re-entering `ksks-explore` to re-scope an existing `L0` goal, keep all earlier `Original Idea` entries intact and append the new re-scoping trigger.
-   - Initialize `research/research-goal.md` with `status: Draft` until Step 4 confirmation completes.
+### Step 1 — Non-Failing Context Check & Verbatim Idea Capture
+1. Inspect the workspace root; if `research/` exists, read existing `status.md`, `research-goal.md`, and `literature/index.md`.
+2. Capture the user's raw research idea **verbatim** (timestamped, never paraphrased or overwritten) for `## 1. Original Idea (Append-Only)` in `research/research-goal.md`.
+   - If re-scoping an existing `L0` goal, keep all earlier `Original Idea` entries intact and append the new trigger.
 
-**Completion Criterion**: Existing workspace state checked and verbatim raw idea captured without loss.
+**Completion Criterion**: Workspace state checked without file-not-found errors and raw user idea preserved verbatim.
 
-### Step 2 — Three-Tier Breadth Literature Survey
-Survey **2–3 plausible research directions** around the raw idea using the strict 3-tier acquisition hierarchy (`references/research-protocol.md`):
+### Step 2 — Focused Three-Tier Literature Survey (2–3 Queries on Turn 1)
+Map **2–3 plausible research directions** around the raw idea without over-searching on Turn 1:
 
-1. **Tier 1 (Scholarly MCP / Local Files)**: Query connected academic/literature MCP tools (if available in session) and inspect any PDFs or extracted notes placed in `research/literature/papers/`.
-2. **Tier 2 (Web Search & Fetch)**: If networked search/fetch tools are available, verify real papers, official proceedings, arXiv abstracts/HTML, and official benchmark repos.
-3. **Tier 3 (Offline Guardrail)**: If external retrieval is unavailable or blocked:
-   - Explicitly declare to the user that the current session has no external network/literature access.
-   - Ask the user to drop seed PDFs/abstracts into `research/literature/papers/`, share paper titles/URLs, or run retrieval in a networked session.
-   - Any parametric-memory lead you mention MUST be tagged `[UNVERIFIED]` and `Unverified-Memory`, and you MUST NEVER invent titles, authors, venues, years, arXiv IDs, or equations.
+1. **Anchor on Seed Papers First**: If the user mentioned any specific paper, benchmark, or method (e.g., *"my senior recommended RT-2"*), verify that exact anchor paper first, then run **at most 2–3 targeted searches on Turn 1** to map how the user's idea intersects prior work. Reserve deeper branch searches for Turn 2+ after the user picks an angle.
+2. **Three-Tier Acquisition & Anti-Hallucination**:
+   - *Tier 1*: Connected scholarly MCP tools (if available) or user files in `research/literature/papers/`.
+   - *Tier 2*: Built-in web search/fetch on official papers, arXiv abstracts/HTML, proceedings, or official repos.
+   - *Tier 3 (Offline Guardrail)*: If external retrieval is unavailable, explicitly notify the user, request seed PDFs/URLs/abstracts in `research/literature/papers/`, tag any parametric-memory lead `[UNVERIFIED]` + `Unverified-Memory`, and **never** fabricate paper titles, authors, years, arXiv IDs, or equations.
+3. Track every paper (`P001`, `P002`, ...) with its honest `Verification Tier` (`Verified-FullText` | `Verified-Abstract` | `Verified-Metadata` | `Unverified-Memory`).
 
-For every surveyed paper:
-- Assign a sequential `P001`, `P002`, ... ID in `research/literature/index.md` with its exact `Verification Tier` (`Verified-FullText`, `Verified-Abstract`, `Verified-Metadata`, or `Unverified-Memory`).
-- Write a concise `research/literature/notes/Pxxx-<slug>.md` note only for pivotal papers that anchor the `L0` gap.
+**Completion Criterion**: Seed paper(s) and 2–3 concrete literature directions verified fast with zero fabricated citations.
 
-**Completion Criterion**: 2–3 literature directions mapped with honest verification tiers and zero fabricated citations.
-
-### Step 3 — Progressive Scoping Dialogue (One Branching Decision per Turn)
-Narrow the vague idea into a falsifiable `L0` research goal through focused dialogue:
-
-1. Summarize the 2–3 literature routes, explicitly contrasting:
+### Step 3 — Progressive Scoping Dialogue (One Branching Question per Turn)
+Narrow the raw idea into a falsifiable `L0` goal through concise dialogue:
+1. Contrast the 2–3 literature routes clearly:
    - What prior work already solves (`[Literature-Fact]` citing `Pxxx` + tier).
-   - Where prior assumptions break down (`[Theoretical-Derivation]` or `[Research-Hypothesis]`).
-2. Ask **one high-leverage scoping question per turn** (or one tightly coupled cluster), covering in sequence across turns:
-   - **Target Bottleneck & Novelty Angle**: Which exact failure regime or gap are we targeting?
-   - **Scope & Explicit Non-Goals**: What problem settings, assumptions, or adjacent tasks are intentionally excluded?
-   - **Hard Constraints**: Compute/GPU budget, accessible datasets/simulators, and must-beat baselines.
-3. Always explain trade-offs before asking, and invite the user to propose a custom direction or request deeper literature verification on a specific branch.
+   - Where prior assumptions fail or leave an open gap (`[Theoretical-Derivation]` or `[Research-Hypothesis]`).
+2. Ask **one high-leverage scoping question per turn** (or one tightly coupled cluster), progressing across turns through:
+   - **Target Bottleneck & Intervention Locus**: Where exactly does our idea intervene, and what concrete failure mode does it fix?
+   - **Scope & Explicit Non-Goals**: Which settings, assumptions, or adjacent tasks are excluded?
+   - **Hard Constraints**: Compute/GPU budget, accessible datasets/simulators, and must-compare baselines.
+3. Always explain trade-offs first and invite the user to propose an alternative angle or request deeper literature lookup on one branch.
 
-**Completion Criterion**: Problem statement, literature gap, explicit non-goals, and practical constraints are all surfaced clearly.
+**Completion Criterion**: Problem statement, literature gap, non-goals, and practical constraints surfaced clearly.
 
 ### Step 4 — `STOP & CONFIRM` Gate on `L0` Research Goal
-Present the consolidated draft of `research/research-goal.md`:
-- `Confirmed Research Goal (L0)` (Problem Statement, Target Gap, Core Research Question, Success Definition)
-- `Scope & Explicit Non-Goals`
-- `Constraints` & `Open Questions`
+Present the consolidated `L0` summary (`Confirmed Research Goal (L0)`, `Scope & Explicit Non-Goals`, `Constraints`, `Open Questions`).
 
-> **STOP & CONFIRM**: Ask the researcher to explicitly confirm locking this `L0` goal (or specify adjustments) before marking `status: Confirmed` and transitioning to methodology design. Do NOT write `status: Confirmed` until the researcher approves.
+> **STOP & CONFIRM**: Ask the researcher to explicitly confirm locking this `L0` goal (or specify adjustments). Do NOT mark `status: Confirmed` in `research/research-goal.md` until the researcher approves.
 
-**Completion Criterion**: Explicit user approval received for `Confirmed Research Goal (L0)`.
+**Completion Criterion**: Explicit user confirmation received for `Confirmed Research Goal (L0)`.
 
 ### Step 5 — Persist Artifacts & Route Next Stage
-Once confirmed by the user:
-1. Write `research/research-goal.md` following the 6-section schema in `references/artifact-schemas.md` (`status: Confirmed`, append entry to `## 6. Goal Evolution Log`).
-2. Ensure `research/literature/index.md` is saved and synchronized with all cited `Pxxx` entries.
-3. Write or update `research/status.md` (<= 50 lines) summarizing `Current Stage: Stage A — Goal Confirmed`, verified paper count, open questions, and next action.
-4. Recommend invoking `ksks-design` next to establish the `L1`/`L2` methodology backbone in `research/method-tree.md`.
+Write the three artifacts using the exact canonical schemas below, then recommend `ksks-design` to build the `L1`/`L2` methodology backbone.
+
+---
+
+## Inlined Canonical Artifact Templates
+
+### 1. `research/research-goal.md` (6 Fixed Sections)
+```markdown
+---
+status: Confirmed
+last_updated: YYYY-MM-DD
+last_updated_by: ksks-explore
+---
+
+# Research Goal
+
+## 1. Original Idea (Append-Only)
+- [YYYY-MM-DD] <Exact verbatim user prompt / initial raw idea>
+
+## 2. Confirmed Research Goal (L0)
+- **Problem Statement**: ...
+- **Target Gap in Literature**: ...
+- **Core Research Question**: ...
+- **Success Definition**: ...
+
+## 3. Scope & Explicit Non-Goals
+- **In Scope**: ...
+- **Explicit Non-Goals**: ...
+
+## 4. Constraints
+- **Compute & Hardware**: ...
+- **Data / Environment**: ...
+- **Target Benchmarks / Baselines**: ...
+
+## 5. Open Questions
+- ...
+
+## 6. Goal Evolution Log
+- `YYYY-MM-DD` (`ksks-explore`): Initial L0 goal scoped and confirmed with user.
+```
+
+### 2. `research/literature/index.md`
+```markdown
+# Literature Index
+
+| ID | Year | Title / Short Name | Source / URL | Verification Tier | One-Line Takeaway | Linked Nodes | Local Path |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| P001 | 2023 | Paper Title | https://arxiv.org/abs/xxxx.xxxxx | `Verified-Abstract` | Key takeaway & limitation | `L0` | `-` |
+```
+*(Optional deep note for pivotal papers only: `research/literature/notes/P001-<short-slug>.md`.)*
+
+### 3. `research/status.md` (<= 50 Lines)
+```markdown
+# Research Status Dashboard
+
+- **Last Updated**: YYYY-MM-DD (`ksks-explore`)
+- **Current Stage**: Stage A — Goal Confirmed
+- **Goal Status**: Confirmed (`research/research-goal.md`)
+- **Method Version**: None yet
+- **Verified Literature**: N papers (`research/literature/index.md`)
+- **Active Blockers**: None
+- **Recommended Next Skill**: `ksks-design` (establish L1/L2 methodology backbone)
+```

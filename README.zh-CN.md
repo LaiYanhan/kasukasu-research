@@ -78,19 +78,21 @@
 所有 `skills/ksks-*/` 目录均已预同步并保持完全自包含，可直接通过 [`skills`](https://skills.sh) CLI 从 GitHub 仓库或本地克隆目录一键安装：
 
 ```bash
-# 交互式安装（将 <owner> 替换为你的 GitHub 用户名或组织名）
-npx skills@latest add <owner>/kasukasu-research
+# 非交互一键全局安装全部 9 个 ksks-* 技能（推荐加上 --copy，避免跨目录软链接触发 agy 沙箱拦截或 Windows 权限问题）
+npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y
 
-# 非交互一键全局安装全部 9 个 ksks-* 技能
-npx skills@latest add <owner>/kasukasu-research -g --skill '*' -y
+# 交互式安装（将 <owner> 替换为你的 GitHub 用户名或组织名）
+npx skills@latest add <owner>/kasukasu-research --copy
 
 # 指定目标 Agent 或仅安装单个技能（例如先装向导技能 ksks-ask）
-npx skills@latest add <owner>/kasukasu-research -g -a codex antigravity --skill '*' -y
-npx skills@latest add <owner>/kasukasu-research -g --skill ksks-ask
+npx skills@latest add <owner>/kasukasu-research -g -a codex antigravity --skill '*' --copy -y
+npx skills@latest add <owner>/kasukasu-research -g --skill ksks-ask --copy -y
 
 # 仅列出仓库内包含的技能列表而不执行安装
 npx skills@latest add <owner>/kasukasu-research --list
 ```
+
+*（提示：在 Antigravity CLI (`agy`) 或 Windows 环境下建议始终附带 `--copy` 参数——默认的跨目录软链接 `~/.gemini/config/skills/* -> ~/.agents/skills/*` 在读取子目录文件时可能触发 `agy` 的目录越界保护拦截。）*
 
 *（注：部分技能内置的确定性检查与快照辅助脚本基于 **Python 3.9+ 纯标准库**运行，零第三方 `pip` 依赖；在受限沙箱环境下亦内置手动回退流程。）*
 

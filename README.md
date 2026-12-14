@@ -78,19 +78,21 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 Every `skills/ksks-*/` directory is pre-synced and self-contained, so [`skills`](https://skills.sh) can install the entire suite (or individual skills) directly from GitHub or a local checkout:
 
 ```bash
-# Interactive install from GitHub (replace <owner> with the GitHub repository owner)
-npx skills@latest add <owner>/kasukasu-research
+# One-click global install of all 9 ksks-* skills (--copy avoids cross-dir symlink sandbox blocks in agy & Windows)
+npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y
 
-# One-click global install of all 9 ksks-* skills
-npx skills@latest add <owner>/kasukasu-research -g --skill '*' -y
+# Interactive install from GitHub (replace <owner> with the GitHub repository owner)
+npx skills@latest add <owner>/kasukasu-research --copy
 
 # Install only specific agents or a single skill (e.g., ksks-ask)
-npx skills@latest add <owner>/kasukasu-research -g -a codex antigravity --skill '*' -y
-npx skills@latest add <owner>/kasukasu-research -g --skill ksks-ask
+npx skills@latest add <owner>/kasukasu-research -g -a codex antigravity --skill '*' --copy -y
+npx skills@latest add <owner>/kasukasu-research -g --skill ksks-ask --copy -y
 
 # List all available skills in the repository without installing
 npx skills@latest add <owner>/kasukasu-research --list
 ```
+
+*(Tip: Always pass `--copy` when targeting Antigravity CLI (`agy`) or Windows — default symlinks pointing from `~/.gemini/config/skills/` into `~/.agents/skills/` can hit `read_file` sandbox protection boundaries when opening skill subfiles.)*
 
 *(Note: The bundled deterministic helper scripts inside `ksks-design`, `ksks-refine`, `ksks-review`, `ksks-revise`, `ksks-exp-init`, `ksks-exp-analyze`, and `ksks-exp-revise` use **Python 3.9+ standard library only**, with built-in manual fallbacks if shell execution is restricted.)*
 

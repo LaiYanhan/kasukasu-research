@@ -52,13 +52,18 @@ def compare_skill_tree(src_skill: Path, dst_skill: Path) -> str:
     """Compare installed skill directory against repo source skill directory."""
     if not dst_skill.exists() and not dst_skill.is_symlink():
         return "not-installed"
-    if dst_skill.is_symlink():
+    is_link = dst_skill.is_symlink()
+    check_dir = dst_skill
+    if is_link:
         try:
-            if dst_skill.resolve() == src_skill.resolve():
-                return "in-sync (symlink)"
-            return "drifted (broken-or-external-symlink)"
+            resolved = dst_skill.resolve(strict=True)
         except OSError:
             return "drifted (broken-symlink)"
+        if resolved == src_skill.resolve():
+            return "in-sync (symlink)"
+        if not resolved.is_dir():
+            return "drifted (broken-symlink)"
+        check_dir = resolved
 
     src_files = {
         p.relative_to(src_skill).as_posix(): p
@@ -66,16 +71,17 @@ def compare_skill_tree(src_skill: Path, dst_skill: Path) -> str:
         if p.is_file() and "__pycache__" not in p.parts
     }
     dst_files = {
-        p.relative_to(dst_skill).as_posix(): p
-        for p in dst_skill.rglob("*")
+        p.relative_to(check_dir).as_posix(): p
+        for p in check_dir.rglob("*")
         if p.is_file() and "__pycache__" not in p.parts
     }
+    suffix = "symlink" if is_link else "copy"
     if set(src_files.keys()) != set(dst_files.keys()):
-        return "drifted (file-list-mismatch)"
+        return f"drifted ({suffix}-file-list-mismatch)"
     for rel, sp in src_files.items():
         if sp.read_bytes() != dst_files[rel].read_bytes():
-            return "drifted (content-mismatch)"
-    return "in-sync (copy)"
+            return f"drifted ({suffix}-content-mismatch)"
+    return f"in-sync ({suffix})"
 
 
 def get_global_targets_info(home: Path, antigravity_cli_dir: bool = False) -> Dict[str, Dict[str, object]]:
@@ -211,6 +217,34 @@ def run_doctor(
         duplicate_warnings.append(
             "ksks-* skills exist in both '~/.gemini/config/skills' and "
             "'~/.gemini/antigravity-cli/skills'; verify Antigravity CLI does not load duplicates."
+        )
+
+    # Detect cross-directory symlinks inside ~/.gemini/... (e.g. npx skills add without --copy)
+    gemini_root_resolved = (home / ".gemini").resolve()
+    cross_boundary_agy_roots: List[str] = []
+    for agy_dir in (
+        targets["antigravity"]["skills_dir"],
+        alt_agy_dir,
+    ):
+        assert isinstance(agy_dir, Path)
+        if not agy_dir.is_dir():
+            continue
+        for sname in SKILL_NAMES:
+            candidate = agy_dir / sname
+            if candidate.is_symlink():
+                try:
+                    resolved_target = candidate.resolve()
+                    resolved_target.relative_to(gemini_root_resolved)
+                except (OSError, ValueError):
+                    cross_boundary_agy_roots.append(agy_dir.as_posix())
+                    break
+    if cross_boundary_agy_roots:
+        duplicate_warnings.append(
+            f"Antigravity skill root ({', '.join(cross_boundary_agy_roots)}) uses symlinks "
+            "pointing outside '~/.gemini/' (e.g. '~/.agents/skills/'). Antigravity CLI ('agy') "
+            "sandbox protection blocks reading symlinked subfiles across protected dot-directories. "
+            "Reinstall using copy mode: 'npx skills@latest add <pkg> -g --skill \"*\" --copy -y' "
+            "or 'python scripts/install.py --target antigravity --mode copy'."
         )
 
     return {
