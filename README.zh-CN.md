@@ -60,7 +60,7 @@
 | 阶段 | 技能名称 | 核心职责 | 主要产出文件 |
 | :---: | :--- | :--- | :--- |
 | **?** | `ksks-ask` | 只读顾问：自然解答技能搭配用法（如跨 Agent 审核）、查看当前进度并建议下一步动作 | 无（只读） |
-| **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的研究目标、明确问题边界与现实算力约束 | `research/research-goal.md`, `research/literature/index.md` |
+| **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的研究目标与问题边界（内置基于 `discussion.md` 的多模型方向交叉质疑与辩解衔接） | `research/research-goal.md`, `research/discussion.md`, `research/literature/index.md` |
 | **B** | `ksks-design` | 设计整体方法框架、模块职责划分与端到端训练/推理数据流 | `research/method-tree.md` (`v0.1`) |
 | **C** | `ksks-refine` | 围绕具体待定模块（结构、损失函数、采样策略等）做定向文献/代码对比与方案选型 | `research/method-tree.md`, `research/literature/*` |
 | **D** | `ksks-review` | 独立、严格只读的 7 维度理论与工程可行性审计，自动归档已结案的旧轮次审查 | `research/review.md` |
@@ -141,6 +141,7 @@ python scripts/install.py --target all --uninstall
 ├── research/
 │   ├── status.md                  # <= 50 行的会话启动状态面板
 │   ├── research-goal.md           # 原始想法记录（只追加不覆盖）、研究目标、问题边界与约束
+│   ├── discussion.md              # 早期方向跨模型质疑与研究者辩解记录（Open/Resolved）
 │   ├── method-tree.md             # 核心方法树（M-* 节点）+ 失败路线墓园（Graveyard）
 │   ├── review.md                  # 【热】当前唯一活跃轮次的理论审查报告
 │   ├── reviews/archive/           # 【冷】已结案的历史审查轮次（默认不读取）

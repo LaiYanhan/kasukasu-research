@@ -19,11 +19,11 @@ The human researcher owns research direction, novelty framing, trade-off decisio
 ### Invariant 2 — Strict Role-Based Write Separation (RBAC)
 Respect the exact read/write boundary of the active skill:
 
-| Skill | `research-goal.md` | `method-tree.md` | `review.md` | `experiment-plan.md` & Code | `experiments/exp-NNN/*` |
+| Skill | `research-goal.md` & `discussion.md` | `method-tree.md` | `review.md` | `experiment-plan.md` & Code | `experiments/exp-NNN/*` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ksks-ask` | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** | **STRICTLY READ-ONLY** |
-| `ksks-explore` | Read / Write (confirmed) | No write | No write | No write | No write |
-| `ksks-design` | Read-only | Initialize / Write (confirmed) | No write | No write | No write |
+| `ksks-explore` | Write `research-goal.md` (`Draft`/`Confirmed`) & `discussion.md` (`Open`/`Resolved`) | No write | No write | No write | No write |
+| `ksks-design` | Read-only (incl. `Open Questions`) | Initialize / Write (confirmed) | No write | No write | No write |
 | `ksks-refine` | Read-only | Update nodes (confirmed) | No write | No write | No write |
 | `ksks-review` | Read-only | **STRICTLY READ-ONLY** | Rotate & Write new round | **STRICTLY READ-ONLY** | Read-only (`index.md`) |
 | `ksks-revise` | Escalate if `L0` impacted | Update & Distill (confirmed) | Update `Status` & `Resolution Note` | No write | No write |

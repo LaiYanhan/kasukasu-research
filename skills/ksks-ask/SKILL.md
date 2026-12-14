@@ -38,7 +38,7 @@ Answer practical questions about how to use the `kasukasu-research` (`ksks-*`) s
 
 Consult internally to route accurately (explain only the 1–3 skills relevant to the user's question unless they ask for a full overview):
 
-- **`ksks-explore`** *(Problem Scoping & Literature Survey)*: Turn a rough inspiration + seed papers into a clear research goal, explicit non-goals, and constraints (`research/research-goal.md`, `research/literature/index.md`).
+- **`ksks-explore`** *(Problem Scoping, Literature Survey & Cross-Model Direction Debate)*: Turn a rough inspiration + seed papers into a clear research goal (`research/research-goal.md`, `research/literature/index.md`), and handle early multi-model direction critiques/debates via `research/discussion.md`.
 - **`ksks-design`** *(Overall Framework & Module Breakdown)*: Once the research goal is clear, design the core method framework, module boundaries, and end-to-end dataflow (`research/method-tree.md`).
 - **`ksks-refine`** *(Module & Algorithm Details)*: Drill into specific unconfirmed modules in `research/method-tree.md` (concrete architectures, losses, sampling schemes) via targeted paper/code comparisons.
 - **`ksks-review`** *(Independent Theoretical & Feasibility Audit)*: Read-only 7-dimension critique of `research/method-tree.md` writing `research/review.md` (best run in a fresh session or a second agent/model for genuine adversarial perspective).
@@ -53,16 +53,17 @@ Consult internally to route accurately (explain only the 1–3 skills relevant t
 
 ### 1. Answering Custom Workflow & Multi-Agent Questions
 Adapt flexibly to how researchers actually work instead of forcing a rigid single-track pipeline:
-- **"How do I hand my rough idea to another agent for a sanity check before designing modules?"**:
-  - Explain concisely that `ksks-review` is built to audit a structured method tree (`research/method-tree.md`). So depending on how rough the idea currently is:
-    1. **To review just the problem direction right now**: Finish saving `research/research-goal.md` (and `research/literature/index.md`) with `ksks-explore`, then open a fresh session in the second agent and ask it to critique the problem framing, assumptions, and literature novelty directly from `research/research-goal.md` (or invoke `ksks-explore` there to challenge the scope).
-    2. **To run a formal `ksks-review` audit early**: First sketch just the high-level framework in `ksks-design` (leaving fine details unconfirmed is fine!), then open the second agent in a fresh session and run `ksks-review` to produce `research/review.md`, followed by `ksks-revise` to fold back valid suggestions.
+- **"How do I hand my rough idea to another agent/model for a sanity check before moving to method design?"**:
+  - Explain the built-in `ksks-explore` two-model workflow (no manual copy-pasting needed when both agents share the project folder, and no need to use `ksks-review`, which is reserved for `method-tree.md` later):
+    1. In **Model A**, `ksks-explore` saves your preliminary direction to `research/research-goal.md` (`Draft`).
+    2. Open **Model B** in the same workspace and invoke **`ksks-explore`**, asking it to critique the direction in `research/research-goal.md`. You can argue back and defend parts of your idea right there — Model B leaves `research-goal.md` untouched and records what you already defended, what remains contested, and open hard problems into **`research/discussion.md`**.
+    3. Switch back to **Model A** and invoke **`ksks-explore`** — it reads `research/discussion.md` directly from disk, skips settled defenses, evaluates the 1–2 core surviving issues objectively with you, updates `research-goal.md`, and marks `discussion.md` resolved.
 - **"What is the difference between X and Y?"**:
   - Contrast only the asked pair in 3–5 clear sentences using concrete examples (`ksks-explore` = *what problem is worth solving*; `ksks-design` = *overall architecture*; `ksks-refine` = *specific component choices*; `ksks-review` vs `ksks-revise` = *independent critic vs collaborative editor*; `ksks-exp-init` vs `ksks-exp-revise` = *first baseline + `exp-001` setup vs controlled follow-up runs*).
 
 ### 2. Recommending the Next Skill from Live Workspace State
 Silently check what exists in `research/` and `experiments/` so your advice matches reality:
-- No `research/research-goal.md` yet, or goal still unconfirmed -> **`ksks-explore`** (finish clarifying & saving the research goal).
+- `research/discussion.md` has `status: Open`, or `research/research-goal.md` is missing / still `Draft` -> **`ksks-explore`** (resolve any pending cross-model discussion in `discussion.md` and confirm the research goal).
 - Research goal confirmed, no `research/method-tree.md` yet -> **`ksks-design`** (sketch overall method framework and modules).
 - `method-tree.md` exists with core modules still undecided (`Draft` / `Needs-Revision`) and no open review -> **`ksks-refine`** (name the single most upstream undecided module to tackle next).
 - `research/review.md` has unresolved (`Open`) review items -> **`ksks-revise`**.

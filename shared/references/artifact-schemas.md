@@ -63,6 +63,32 @@ last_updated_by: ksks-explore
 - `2026-12-14` (`ksks-explore`): Initial L0 goal scoped and confirmed with user.
 ```
 
+### 2.1 Cross-Model Direction Discussion (`research/discussion.md`)
+
+Created and updated by `ksks-explore` when a second model critiques `research/research-goal.md` and debates interactively with the researcher (leaving `research-goal.md` untouched until the primary model and researcher adjudicate the open points).
+
+```markdown
+---
+target: research/research-goal.md
+status: Open | Resolved
+last_updated: 2026-12-14
+---
+
+# Cross-Model Direction Discussion
+
+## 1. Clarified & Defended Points
+- **<Topic>**: <Critique raised -> User's defense/clarification -> Settled boundary>
+
+## 2. Contested Points (Unresolved Disagreements)
+- **<Topic>**:
+  - Critique: ...
+  - User Defense: ...
+  - Remaining Gap: ...
+
+## 3. Open Hard Questions
+- **<Topic>**: <Shared bottleneck to resolve in research-goal.md or carry into ksks-design>
+```
+
 ---
 
 ## 3. Literature Index & Reading Notes (`research/literature/`)

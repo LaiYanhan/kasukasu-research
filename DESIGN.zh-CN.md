@@ -2,11 +2,11 @@
 
 **[English](DESIGN.md) | [简体中文](DESIGN.zh-CN.md)**
 
-- **版本**：v1.0-Final
-- **技能前缀**：`ksks-*`（8 个独立技能）
-- **目标平台**：OpenAI Codex（IDE 插件与 CLI）、OMP / Oh My Pi（CLI）、Google Antigravity CLI（`agy`）
+- **版本**：v1.1
+- **技能前缀**：`ksks-*`（共 9 个独立技能：`ksks-ask` + 8 个阶段技能）
+- **目标平台**：OpenAI Codex（IDE 插件与 CLI）、OMP / Oh My Pi（CLI）、Google Antigravity CLI（`agy`），以及任何兼容 `agentskills.io` / `npx skills` 的 Agent（Claude Code、Cursor 等）
 - **目标操作系统**：Windows 与 Linux（跨平台同步科研工作流）
-- **安装作用域**：默认全局用户级安装（可选项目级本地安装）
+- **安装方式**：`npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y`（一键 CLI 安装）与 `python scripts/install.py`（零 Node 依赖的 Python 3.9+ 纯标准库安装器）
 - **规范遵循**：Agent Skills 开放规范（`agentskills.io`）——自包含技能目录（`SKILL.md`、`references/`、`scripts/`），仅依赖 Python 3.9+ 标准库。
 
 ---
@@ -14,69 +14,78 @@
 ## 1. 架构概览与核心范式
 
 ### 1.1 人机协同科研范式
-- **研究者（人类）** 掌握研究方向、创新点立意、技术决策、阶段推进与停止标准。
-- **Agent** 负责文献调研、候选方案发掘、理论审计、忠实工程实现与结构化实验诊断。
-- **持久化状态** 独占式地保存在用户科研仓库内的纯文本 Markdown + YAML 文件（`research/` 与 `experiments/`）中，支持跨会话、跨模型、跨操作系统（Windows/Linux）以及跨 Agent（Codex/OMP/Antigravity）无缝切换。
+- **研究者（人类）** 掌握研究方向、创新点立意、跨模型分歧裁决、技术权衡、阶段推进与停止标准。
+- **Agent** 负责经过核验的文献调研、多模型压力测试、候选方案发掘、理论审计、忠实工程实现与结构化实验诊断。
+- **持久化状态** 独占式地保存在用户科研仓库内的纯文本 UTF-8 LF Markdown + YAML 文件（`research/` 与 `experiments/`）中，支持跨会话、跨模型、跨操作系统（Windows/Linux）以及跨 Agent（Codex/OMP/Antigravity）的零复制粘贴无缝切换。
 
-### 1.2 明确的非目标（v1.0）
+### 1.2 明确的非目标
 - 不涉及论文撰写、LaTeX 排版或投稿润色。
 - 不支持无人值守的自主科研循环、全自动创新点生成或无监督超参数扫描。
-- 不设置总控编排技能、数据库、后台守护进程或模型锁定。
+- 不设置总控编排守护进程、数据库或厂商锁定。
 
-### 1.3 系统拓扑与嵌套双循环
+### 1.3 系统拓扑与多模型循环
 
 ```text
-[准备阶段]
-  (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-   目标定界与文献摸底     方法主干 (L1/L2)      节点精炼与候选对比
-                                                        │
-                    ┌───────────────────────────────────┘
+[导航顾问]      (?) ksks-ask         只读工作流向导与实时进度指引（随时可调用）
+
+[准备阶段]      (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
+                 目标定界与文献摸底     方法主干框架          模块与算法细节
+                 (模型 A: research-goal.md Draft/Confirmed    (method-tree.md 节点)
+                  模型 B: 交互式辩论 -> discussion.md)             │
+                                                                      │
+                    ┌─────────────────────────────────────────────────┘
                     ▼
 [理论循环]      (D) ksks-review  ◀──────────────▶  (E) ksks-revise
-                只读独立审计                        最小冲击修订 +
-                (热 review.md + 冷归档)             失败路线蒸馏
+                只读方法树审计                      定向修订 +
+                (热 review.md + 冷归档)             失败路线墓园记录
                     │
-                    ▼ (用户确认进入实验阶段)
-[实验启动]      (F) ksks-exp-init  (跨会话阶段门控 F1→F2→F3→F4)
+                    ▼ (研究者确认进入实验阶段)
+[实验启动]      (F) ksks-exp-init  (分步门控：Plan → Code & Map → Smoke → exp-001)
                     │
                     ▼
 [实验循环]      (G) ksks-exp-analyze  ◀──────────▶  (H) ksks-exp-revise
-                Bug vs 协议 vs 方法三层分诊         受控 Diff 与增量实验
+                Bug vs 协议 vs 方法三层分诊         受控 Diff 与单变量门控
                     │
-                    └──▶ (若触及 L1/L2 核心机制变更：先嵌套 D ↔ E 再执行 H)
+                    └──▶ (若触及核心方法框架变更：先嵌套 D ↔ E 再执行 H)
 ```
 
 ---
 
-## 2. 跨平台与规范兼容性
+## 2. 跨平台、启动韧性与沟通规范
 
 ### 2.1 Agent Skills 规范规则（强制）
-1. **扁平单层发现**：每个技能**必须**采用扁平单层目录 `<skills-root>/ksks-<stage>/SKILL.md`。OMP 与 Antigravity 均仅扫描一层目录深度。
-2. **禁止嵌套 `SKILL.md` 文件**：**绝不**在 `references/`、`scripts/`、`assets/` 或 `examples/` 内放置任何名为 `SKILL.md` 的文件（防止被 Codex 的递归扫描器误识别）。
-3. **严格封闭的 Frontmatter**：**仅**使用标准字段：`name`、`description`、`license`、`metadata`。**严禁**添加厂商专有字段（确保通过 OMP 的严格校验器）。
-   - `name`：小写 `[a-z0-9-]`，与父目录名完全一致。
-   - `description`：英文，120–300 字符，明确说明该技能**做什么**、**何时触发**以及**何时不触发**（最大限度减少误触发，并严格控制在 Codex 启动目录的 Token 预算内）。
-4. **自包含技能目录**：**绝不**在任何 `SKILL.md` 中使用 `../` 相对路径引用目录外的文件。通用 Markdown 参考文档与共享 Python 辅助脚本以 `shared/` 作为源码仓库中的唯一事实来源（SSOT），并通过 `scripts/sync_shared.py` 同步生成到各个技能自身的 `references/` 与 `scripts/` 目录中。
-5. **渐进式披露**：保持每个 `SKILL.md` 精炼（180–350 行）。将详细的 Schema、审查清单与诊断手册下沉至 `references/`。
-6. **语言策略**：
-   - 所有 `SKILL.md`、`references/*.md` 以及 Python 脚本源码/帮助文本**必须**使用清晰、精准的**英文**编写（最大化 GPT/Gemini/Claude 等跨模型的指令遵循率并降低 Token 开销）。
-   - **语言镜像规则（Language Mirroring Rule）**：Agent **必须**使用用户的活跃语言（例如中文提问时使用简体中文）与用户对话并撰写研究正文，同时保持结构化 Markdown 键名、节点 ID 与枚举值使用**规范 ASCII**，以确保 Python 辅助脚本能够确定性解析。
+1. **扁平单层发现**：每个技能**必须**采用扁平单层目录 `<skills-root>/ksks-<name>/SKILL.md`。OMP 与 Antigravity 均仅扫描一层目录深度。
+2. **禁止嵌套 `SKILL.md` 文件**：**绝不**在 `references/`、`scripts/`、`assets/` 或 `tests/` 内放置任何名为 `SKILL.md` 的文件（防止被递归扫描器误识别）。
+3. **严格封闭的 Frontmatter**：**仅**使用标准字段：`name`、`description`、`license`、`metadata`。零厂商专有字段。
+   - `name`：小写 `^ksks-[a-z0-9-]+$`，与父目录名完全一致。
+   - `description`：英文，120–300 字符（校验允许范围 80–350 字符），使用自然学术表述（不含内部 `L0`–`L4` 代号），明确说明**做什么**、**何时触发**以及**何时不触发**。
+4. **自包含技能目录**：**绝不**在任何 `SKILL.md` 中使用 `../` 相对路径。通用 Markdown 参考文档与共享 Python 辅助脚本以 `shared/` 作为唯一事实来源（SSOT），并通过 `scripts/sync_shared.py` 预生成至各个技能自身的 `references/` 与 `scripts/` 目录中。
+5. **内联核心契约与第 1 轮零 `references/` 读取**：
+   - 每个 `SKILL.md`（<= 400 行）均内联其核心治理规则与规范文件模板，确保 **Turn 1 绝不会阻塞在 `read_file("references/...")` 上**。
+   - `references/*.md` 仅作为按需查阅的深度参考资料。若沙箱或跨目录软链接规则阻止读取 `references/*.md`，Agent 会立即依据内联契约继续执行，不重试、不卡顿。
+6. **零报错工作区探测与平滑阶段衔接**：
+   - 技能会先检查项目根目录，再去探测 `research/` 或 `experiments/`，从而彻底消除在全新空目录下产生冗余 `No such file or directory` 报错的问题。
+   - 若用户调用了相邻阶段的技能（例如第 1 天带着原始灵感直接调用 `ksks-design`），技能会在第 1 轮直接提供实质价值（用不超过 2–3 次聚焦检索核验种子论文，并提出一个澄清问题），同时用一句平实的话温和建议切换到规范阶段技能。
+7. **语言与沟通策略（Schema 与对话解耦）**：
+   - 所有 `SKILL.md`、`references/*.md` 与 Python 脚本源码均使用清晰的**英文**编写。
+   - **自然学术镜像（Natural Academic Mirroring）**：Agent 使用研究者当前活跃语言（例如中文提问时使用简体中文）以及**自然学术语言**进行对话和撰写正文——将内部流程代号（`L0`–`L4`、`Stage A`–`H`、`Phase F1`–`F4`、`RBAC`、`STOP & CONFIRM`、`Graveyard`、`[Literature-Fact]`）**严格保留在磁盘文件中**供 Python 解析器使用，绝不在对话中输出八股术语。
+   - **静默文书维护（Silent Clerical Bookkeeping）**：文件日常维护（刷新 `status.md`、在 `literature/index.md` 中登记 `Pxxx`、运行 `ksks_tree_lint.py` 检查、后台更新 `discussion.md`）均静默完成，不输出嘈杂的状态播报（如 *"已索引 P001..."*、*"已更新 status.md..."*）。
 
 ### 2.2 Windows + Linux 同步规则
-- **编码与换行符**：所有仓库文件与生成的研究文件**必须**使用 **UTF-8（无 BOM）** 与 **LF（`\n`）** 换行符。通过 `.gitattributes` 为 `.md`、`.py`、`.yaml`、`.yml`、`.json` 强制执行 `* text=auto eol=lf`。
-- **路径分隔符**：无论宿主操作系统为何，写入 Markdown/YAML 产物中的所有路径**必须**使用 POSIX 正斜杠（`/`）。
-- **Python 运行时**：所有脚本**必须**面向 **Python 3.9+ 且仅使用标准库**（零 `pip` 依赖）。每个 `SKILL.md` 都必须指示 Agent 使用对应平台的 Python 3 可执行文件（Linux/macOS 上为 `python3`，Windows 上为 `python`）调用脚本，并在沙箱限制脚本执行时提供优雅的手动回退流程。
+- **编码与换行符**：所有仓库文件与生成的研究产物**必须**使用 **UTF-8（无 BOM）** 与 **LF（`\n`）** 换行符（`.gitattributes` 强制执行 `eol=lf`）。
+- **路径分隔符**：写入 Markdown/YAML 产物中的所有路径统一使用 POSIX 正斜杠（`/`）。
+- **Python 运行时**：仅使用 Python 3.9+ 标准库（零第三方 `pip` 包），在 Linux/macOS 上通过 `python3` 调用，在 Windows 上通过 `python` 调用；当 Shell 执行受限时提供手动回退方案。
 
-### 2.3 全局安装目标矩阵（Windows & Linux）
+### 2.3 安装路径矩阵（`npx skills` 与 `scripts/install.py`）
 
 | 平台 | Linux 全局路径 | Windows 全局路径 | 备注 |
 | :--- | :--- | :--- | :--- |
 | **Codex (IDE & CLI)** | `~/.agents/skills/ksks-*` | `%USERPROFILE%\.agents\skills\ksks-*` | Codex 官方用户级技能根目录 |
-| **OMP CLI** | `~/.omp/agent/skills/ksks-*` | `%USERPROFILE%\.omp\agent\skills\ksks-*` | 若 `~/.omp/agent/config.yml` 中启用了 `enableAgentsUser: true`，OMP 也会读取 `~/.agents/skills/`；`install.py --doctor` 会检查重复加载冲突 |
-| **Antigravity CLI (`agy`)** | `~/.gemini/config/skills/ksks-*` | `%USERPROFILE%\.gemini\config\skills\ksks-*` | Antigravity 官方统一全局技能根目录；必要时可用可选参数 `--antigravity-cli-dir` 指向 `~/.gemini/antigravity-cli/skills/` |
-| **项目级本地安装（可选）** | `<repo>/.agents/skills/ksks-*` | `<repo>\.agents\skills\ksks-*` | 以上三个工具均支持识别 |
+| **OMP CLI** | `~/.omp/agent/skills/ksks-*` | `%USERPROFILE%\.omp\agent\skills\ksks-*` | `install.py --doctor` 会检查 `~/.omp/agent/config.yml` 中的 `enableAgentsUser: true` 是否导致重复加载 |
+| **Antigravity CLI (`agy`)** | `~/.gemini/config/skills/ksks-*` | `%USERPROFILE%\.gemini\config\skills\ksks-*` | 可选参数 `--antigravity-cli-dir` 可指向 `~/.gemini/antigravity-cli/skills/` |
+| **项目级本地目录** | `<repo>/.agents/skills/ksks-*` | `<repo>\.agents\skills\ksks-*` | 跨工具通用识别 |
 
-- **默认安装模式**：`--mode copy`（干净地替换 `ksks-*` 目录，无需 Windows 管理员或开发者模式的软链接权限）。Linux/Unix 用户可选 `--mode symlink`。
+- **推荐使用复制模式（`--copy` / `--mode copy`）**：避免跨隐藏目录软链接（`~/.gemini/... -> ~/.agents/...`）触发 Antigravity CLI（`agy`）的 `read_file` 沙箱保护边界，同时规避 Windows 软链接权限报错。`install.py --doctor` 会自动检测并警告 `~/.gemini/` 下的跨边界软链接。
 
 ---
 
@@ -84,85 +93,64 @@
 
 ```text
 kasukasu-research/
-├── README.md
-├── DESIGN.md
-├── LICENSE
-├── .gitattributes                       # 强制在 Windows/Linux 下统一使用 LF 换行符
+├── README.md                            # 英文 README
+├── README.zh-CN.md                      # 简体中文 README
+├── DESIGN.md                            # 完整技术规范（v1.1）
+├── LICENSE                              # MIT 开源协议
+├── .gitattributes                       # 强制在 Windows/Linux 下统一使用 UTF-8 LF
+├── .gitignore                           # 推送 GitHub 前过滤本地开发/Agent/试用产物
+├── assets/                              # README 配图（ksks01..03.jpeg）
 ├── shared/                              # 唯一事实来源（仅在此处编辑）
 │   ├── references/
-│   │   ├── research-protocol.md         # 通用 11 条不变量、RBAC、语言与 MCP 规则
+│   │   ├── research-protocol.md         # 通用 11 条不变量、RBAC、启动与语气规则
 │   │   ├── method-tree-schema.md        # 规范方法树 + 墓园 Schema 与状态机
-│   │   └── artifact-schemas.md          # goal、literature、review、exp-plan、exp 的 Schema
+│   │   └── artifact-schemas.md          # goal、discussion、literature、review、exp 的 Schema
 │   └── scripts/
-│       ├── ksks_tree_lint.py            # 确定性方法树结构与证据校验器
+│       ├── ksks_tree_lint.py            # 确定性方法树结构与引用校验器
 │       ├── ksks_review_rotate.py        # 将活跃 review.md 安全轮转至冷归档 archive/
 │       ├── ksks_exp_snapshot.py         # 分配 exp-NNN、快照方法树、记录 Git 与元数据
 │       └── ksks_method_diff.py          # 节点级方法树 Diff + 多变量混杂检测器
 ├── scripts/                             # 仓库构建、校验与跨平台全局安装器
-│   ├── sync_shared.py                   # 将 shared/ 文件同步分发至各个技能目录
+│   ├── sync_shared.py                   # 将 shared/ 文件同步分发至全部 9 个技能目录
 │   ├── validate_skills.py               # 严格的静态规范与跨 Agent 安全性校验器
 │   └── install.py                       # 跨平台安装器 + --uninstall + --doctor
-└── skills/                              # 8 个自包含、可分发的技能目录
-    ├── ksks-explore/
-    │   ├── SKILL.md
-    │   └── references/
-    │       ├── research-protocol.md     # [已同步]
-    │       └── artifact-schemas.md      # [已同步]
-    ├── ksks-design/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── research-protocol.md     # [已同步]
-    │   │   └── method-tree-schema.md    # [已同步]
-    │   └── scripts/
-    │       └── ksks_tree_lint.py        # [已同步]
-    ├── ksks-refine/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── research-protocol.md     # [已同步]
-    │   │   └── method-tree-schema.md    # [已同步]
-    │   └── scripts/
-    │       └── ksks_tree_lint.py        # [已同步]
-    ├── ksks-review/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── research-protocol.md     # [已同步]
-    │   │   ├── method-tree-schema.md    # [已同步]
-    │   │   └── review-checklist.md      # 技能专属 7 维度审计指南
-    │   └── scripts/
-    │       ├── ksks_tree_lint.py        # [已同步]
-    │       └── ksks_review_rotate.py    # [已同步]
-    ├── ksks-revise/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── research-protocol.md     # [已同步]
-    │   │   └── method-tree-schema.md    # [已同步]
-    │   └── scripts/
-    │       └── ksks_tree_lint.py        # [已同步]
-    ├── ksks-exp-init/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── research-protocol.md     # [已同步]
-    │   │   ├── method-tree-schema.md    # [已同步]
-    │   │   └── artifact-schemas.md      # [已同步]
-    │   └── scripts/
-    │       └── ksks_exp_snapshot.py     # [已同步]
-    ├── ksks-exp-analyze/
-    │   ├── SKILL.md
-    │   ├── references/
-    │   │   ├── research-protocol.md     # [已同步]
-    │   │   ├── method-tree-schema.md    # [已同步]
-    │   │   └── diagnostic-playbook.md   # 技能专属三层故障分诊指南
-    │   └── scripts/
-    │       ├── ksks_tree_lint.py        # [已同步]
-    │       └── ksks_method_diff.py      # [已同步]
-    └── ksks-exp-revise/
-        ├── SKILL.md
-        ├── references/
-        │   ├── research-protocol.md     # [已同步]
-        │   └── method-tree-schema.md    # [已同步]
-        └── scripts/
-            ├── ksks_method_diff.py      # [已同步]
-            └── ksks_exp_snapshot.py     # [已同步]
+├── skills/                              # 9 个自包含、可分发的技能目录
+│   ├── ksks-ask/                        # 只读工作流顾问与实时进度路由
+│   │   ├── SKILL.md
+│   │   └── references/research-protocol.md
+│   ├── ksks-explore/                    # 目标定界 + 模型 A <-> 模型 B discussion.md 循环
+│   │   ├── SKILL.md
+│   │   └── references/{research-protocol.md, artifact-schemas.md}
+│   ├── ksks-design/                     # 整体框架与模块拆解（method-tree.md）
+│   │   ├── SKILL.md
+│   │   ├── references/{research-protocol.md, method-tree-schema.md}
+│   │   └── scripts/ksks_tree_lint.py
+│   ├── ksks-refine/                     # 模块与候选方案迭代精炼
+│   │   ├── SKILL.md
+│   │   ├── references/{research-protocol.md, method-tree-schema.md}
+│   │   └── scripts/ksks_tree_lint.py
+│   ├── ksks-review/                     # method-tree.md 的只读 7 维度审计
+│   │   ├── SKILL.md
+│   │   ├── references/{research-protocol.md, method-tree-schema.md, review-checklist.md}
+│   │   └── scripts/{ksks_tree_lint.py, ksks_review_rotate.py}
+│   ├── ksks-revise/                     # 审查分诊与墓园记录
+│   │   ├── SKILL.md
+│   │   ├── references/{research-protocol.md, method-tree-schema.md}
+│   │   └── scripts/ksks_tree_lint.py
+│   ├── ksks-exp-init/                   # 实验计划、忠实代码、映射、冒烟测试与 exp-001
+│   │   ├── SKILL.md
+│   │   ├── references/{research-protocol.md, method-tree-schema.md, artifact-schemas.md}
+│   │   └── scripts/ksks_exp_snapshot.py
+│   ├── ksks-exp-analyze/                # 三层故障分诊（Bug vs 协议 vs 方法）
+│   │   ├── SKILL.md
+│   │   ├── references/{research-protocol.md, method-tree-schema.md, diagnostic-playbook.md}
+│   │   └── scripts/{ksks_tree_lint.py, ksks_method_diff.py}
+│   └── ksks-exp-revise/                 # 受控节点 Diff 修改与增量 exp-NNN
+│       ├── SKILL.md
+│       ├── references/{research-protocol.md, method-tree-schema.md}
+│       └── scripts/{ksks_method_diff.py, ksks_exp_snapshot.py}
+└── tests/
+    └── test_scripts.py                  # 覆盖所有辅助脚本、校验器与安装器的单元测试套件
 ```
 
 ---
@@ -175,13 +163,13 @@ kasukasu-research/
 <research-project>/
 ├── research/
 │   ├── status.md                        # 轻量级会话启动状态面板（<= 50 行）
-│   ├── research-goal.md                 # 原始想法、已确认的 L0 目标、非目标与约束
-│   ├── method-tree.md                   # 核心方法树 + 失败路线墓园（Graveyard）表格
-│   ├── review.md                        # 【热】唯一活跃审查报告（仅保留最新一轮）
+│   ├── research-goal.md                 # 原始想法、研究目标（Draft/Confirmed）、非目标
+│   ├── discussion.md                    # 跨模型方向质疑与研究者辩护记录（Open/Resolved）
+│   ├── method-tree.md                   # 核心方法树（M-* 节点）+ 失败路线墓园
+│   ├── review.md                        # 【热】唯一活跃的方法树审查报告
 │   ├── reviews/
-│   │   └── archive/                     # 【冷】已结案的历史轮次（默认禁止读取）
-│   │       ├── review-001.md
-│   │       └── review-002.md
+│   │   └── archive/                     # 【冷】已结案的历史审查轮次（默认不读取）
+│   │       └── review-001.md
 │   ├── experiment-plan.md               # 核心假设、基线、算力环境与「节点-代码映射表」
 │   └── literature/
 │       ├── index.md                     # 带核验等级标签的结构化文献索引
@@ -189,426 +177,96 @@ kasukasu-research/
 │       └── papers/                      # 可选的本地 PDF / 提取文本
 ├── experiments/
 │   ├── index.md                         # 跨轮次实验总台账
-│   ├── exp-001/
-│   │   ├── method-snapshot.md           # exp-001 使用的 method-tree.md 精确副本
-│   │   ├── run-meta.yaml                # 实验谱系、Git SHA、运行模式、变更节点、状态
-│   │   ├── config.yaml                  # 实际使用的超参数与配置
-│   │   ├── results/                     # 指标 JSON/CSV、日志摘要、图表
-│   │   └── analysis.md                  # ksks-exp-analyze 生成的结构化诊断报告
-│   └── exp-002/
-│       └── ...
+│   └── exp-001/
+│       ├── method-snapshot.md           # exp-001 使用的 method-tree.md 精确副本
+│       ├── run-meta.yaml                # 实验谱系、Git SHA、运行模式、changed_nodes、状态
+│       ├── config.yaml                  # 实际使用的超参数与固定随机种子
+│       ├── results/                     # 指标 JSON/CSV、日志摘要、图表
+│       └── analysis.md                  # ksks-exp-analyze 生成的结构化诊断报告
 └── <research-codebase>/                 # 已有或新建的代码实现
 ```
 
-### 4.2 规范方法树 Schema（`research/method-tree.md`）
+### 4.2 跨模型探索契约（`research-goal.md` + `discussion.md`）
+1. **`research/research-goal.md`**：
+   - Frontmatter：`status: Draft | Confirmed`、`last_updated`、`last_updated_by`。
+   - 在 `ksks-explore`（模式 A）中一旦形成初步方向即实时写入为 `status: Draft`，使另一个本地 Agent/模型无需手动复制粘贴即可直接从磁盘读取；仅在用户显式确认后才切换为 `status: Confirmed`。
+   - 六个固定章节：`1. Original Idea (Append-Only)`、`2. Confirmed Research Goal (L0)`、`3. Scope & Explicit Non-Goals`（吸收辩论中排除的早期构想与澄清的边界）、`4. Constraints`、`5. Open Questions`（将留存的硬性风险向后传递至 `ksks-design`）、`6. Goal Evolution Log`。
+2. **`research/discussion.md`**：
+   - Frontmatter：`target: research/research-goal.md`、`status: Open | Resolved`、`last_updated`。
+   - 由 `ksks-explore` 在第二意见质疑与辩论模式（模式 B）中**在不修改 `research-goal.md` 的前提下**编写并持续更新，在三个固定章节中记录审查模型的质疑与研究者的反驳：
+     - `1. Clarified & Defended Points`（已澄清并成功辩护的要点）
+     - `2. Contested Points (Unresolved Disagreements)`（争议焦点与未决分歧：记录质疑、用户辩护与剩余缺口）
+     - `3. Open Hard Questions`（待解硬性问题）
+   - 切回模型 A（模式 C）后由 `ksks-explore` 自动消费：跳过已解决的辩护要点，独立核查争议主张（既不盲目投降，也不反射性迎合），与用户共同收敛 1–2 个决定性未决问题，更新 `research-goal.md`，并将 `discussion.md` 标记为 `status: Resolved`。
 
-> **解析器契约（Parser Contract）**：Python 辅助脚本（`ksks_tree_lint.py`、`ksks_method_diff.py`）依赖下方所示的精确 ASCII 结构标记（`---` frontmatter、`### M-<id>`、`- **Layer**:`、`- **Status**:`、`- **Selected**:`、`[Selected]`/`[Candidate]`/`[Rejected]`/`[Superseded]`/`[Proposed]`，以及 `## Dead-Ends & Rejected Decisions (Graveyard)`）。正文描述可使用匹配用户的任意语言。
+### 4.3 规范方法树 Schema（`research/method-tree.md`）
+- **磁盘解析器契约**：`---` frontmatter（`method_version`、`last_updated`、`last_updated_by`、`goal_ref`）、`### M-<id> <Title>`（ID 与 `Layer` 永久解耦）、`- **Layer**: L0|L1|L2|L3|L4`、`- **Status**: Draft|Confirmed|Deferred-To-Exp|Needs-Revision|Deprecated`、`- **Selected**:`、候选标签（`[Proposed]`|`[Selected]`|`[Candidate]`|`[Rejected]`|`[Superseded]`）、`#### Decision Boundaries`、`#### Deferred Experimental Criteria`、`#### Experimental Evidence`、`#### Cross-Dependencies`，以及底部的 `## Dead-Ends & Rejected Decisions (Graveyard)` 表格（`D-001` 等）。
+- *（注：`L0`–`L4` 与枚举标签严格作为磁盘解析字段；Agent 与用户对话时将其转化为平实的学术语言。）*
 
-#### (1) Frontmatter
-```yaml
----
-method_version: v0.3
-last_updated: 2026-12-14
-last_updated_by: ksks-refine
-goal_ref: research/research-goal.md
----
-```
-
-#### (2) 决策影响层级（L0–L4）与审批权限
-层级划分反映的是**当前具体研究中的实际决策影响度**，而非固定的机器学习术语分类。节点 ID（`M-1`、`M-1.1`、`M-2.1`）与层级**永久解耦**——将节点从 `L3` 提升至 `L1` 时，**绝不能**更改其 `M-*` ID。
-
-| 层级 | 决策范围 | 所需审批门控 |
-| :--- | :--- | :--- |
-| `L0` | 研究目标、核心想法、范围与非目标（`research-goal.md`） | 仅限用户显式重新定界 |
-| `L1` | 核心研究机制、整体方法论框架 | 专项讨论 + 用户显式确认 |
-| `L2` | 模块拆解、训练阶段划分、模块间数据流 | 用户显式确认 + 跨模块依赖审计 |
-| `L3` | 具体算法、损失函数、采样/探索策略 | 常规节点讨论 + 标记 `Selected` 前的用户确认 |
-| `L4` | 超参数、阈值、网络层宽/层深、调度策略 | 用户确认，或在用户预先授权的扫描范围内 |
-
-#### (3) 有限状态机（Finite State Machines）
-- **节点 `Status`**：`Draft` | `Confirmed` | `Deferred-To-Exp` | `Needs-Revision` | `Deprecated`
-- **候选标签（Candidate Tag）**：`[Proposed]` | `[Selected]` | `[Candidate]` | `[Rejected]` | `[Superseded]`
-
-#### (4) 规范节点块（Canonical Node Block）
-```markdown
-### M-2.1 <Node Title>
-- **Layer**: L2
-- **Status**: Confirmed
-- **Selected**: GRU
-- **Goal**: <One-sentence objective of this node>
-
-#### Candidates
-- **GRU** [Selected]
-  - Pros: ...
-  - Risks: ...
-  - Evidence: P003 (`Verified-FullText`), P008 (`Verified-Abstract`)
-  - Rationale: ...
-- **Transformer** [Candidate]
-  - Pros: ...
-  - Risks: ...
-  - Activation Condition: Enable if GRU fails to separate long-horizon behaviors.
-- **Temporal CNN** [Rejected]
-  - Rejection Condition: Unsuitable under irregular variable-length sampling (current setting).
-
-#### Decision Boundaries
-- **Responsibility**: Input `(s_1, a_1, ..., s_T, a_T)` -> Output fixed-dim vector `z`.
-- **Method Boundary**: Temporal encoding family locked; hidden width/depth are `L4`.
-- **Dependency Boundary**: Must preserve embedding interface for `M-2.2`.
-
-#### Deferred Experimental Criteria
-- N/A (Required when `Status: Deferred-To-Exp`: define exact diagnostic metric & threshold).
-
-#### Experimental Evidence
-- `exp-001`: <Concise factual outcome referencing `experiments/exp-001/analysis.md`>
-
-#### Cross-Dependencies
-- `M-2.2`
-- `M-3.1`
-```
-
-#### (5) 失败路线与被否决决策墓园（位于 `research/method-tree.md` 底部）
-用于蒸馏高层次的被推翻想法、跨模块死胡同以及被删除的概念，确保新开会话**绝不**重复失败路线，同时无需继承冗杂的历史审查争论：
-
-```markdown
-## Dead-Ends & Rejected Decisions (Graveyard)
-
-| ID | Rejected Idea / Mechanism | Failure / Rejection Condition | Re-open Trigger | Source |
-| :--- | :--- | :--- | :--- | :--- |
-| D-001 | End-to-end discrete CFG parsing inside actor gradient | Non-differentiable production rules caused zero-gradient collapse under small offline datasets | Only reconsider if dataset scales >10x or continuous relaxation is introduced | `review-001` / `R-002` |
-```
-
-### 4.3 热审查 + 冷归档模式（`research/review.md`）
-- **`research/review.md`（热文件）**：**仅**保留最新一轮的审查报告。Frontmatter 记录 `review_round: N`、`target_method_version: vX.Y`、`next_issue_id: R-NNN`。
-- **`research/reviews/archive/review-NNN.md`（冷归档）**：存放由 `ksks_review_rotate.py` 自动移入的历史已结案轮次。**默认规则**：除非用户显式指示，否则技能**严禁**读取 `archive/`。
-- **标准审查问题块（Standard Review Issue Block）**：
-```markdown
-## R-004
-- **Node**: `M-3.2`
-- **Dimension**: Trainability
-- **Severity**: Blocker | Major | Minor | Suggestion
-- **Evidence Type**: Proven-Error | Grounded-Risk | Testable-Hypothesis
-- **Estimated Impact Layer**: L3
-- **Issue**: ...
-- **Justification**: ... (cite Pxxx with verification tier or derivation)
-- **Blast Radius**: `M-3.2`, `M-2.1`
-- **Candidate Remedies**: 1. ... 2. ...
-- **Suggested Verification**: ...
-- **Status**: Open | Accepted | Partially-Accepted | Rejected | Deferred-To-Exp
-- **Resolution Note**: <Filled exclusively by ksks-revise; must note where distilled if rejected/superseded>
-```
-
-### 4.4 其他持久化产物
-1. **`research/status.md`（<= 50 行）**：当前阶段、活跃 `method_version`、未结案审查问题数、最新 `exp_id` 与状态、活跃阻塞项、推荐的下一个 `ksks-*` 技能。在每个具备写入能力的技能结束时更新。
-2. **`research/research-goal.md`**：六个固定章节 —— `1. Original Idea (Append-Only)`、`2. Confirmed Research Goal (L0)`、`3. Scope & Explicit Non-Goals`、`4. Constraints`、`5. Open Questions`、`6. Goal Evolution Log`。
-3. **`research/literature/index.md`**：Markdown 表格，列为 `ID | Year | Title / Short Name | Source / URL | Verification Tier | One-Line Takeaway | Linked Nodes | Local Path`。
-   - **核验等级（Verification Tiers）**：`Verified-FullText` | `Verified-Abstract` | `Verified-Metadata` | `Unverified-Memory`。
-   - **硬性规则**：`Unverified-Memory` 条目**必须**标记为 `[UNVERIFIED]`，且**绝不能**单独作为 `[Selected]` 候选方案或 `Blocker`/`Proven-Error` 审查结论的依据。
-4. **`research/experiment-plan.md`**：核心假设验证矩阵、基线与可复现来源、数据集/指标/固定控制变量、算力预算与运行环境，以及 **节点-代码映射表（Node-to-Code Mapping Table）**（`Node ID | Selected | Code File & Symbol | Config Key`）。
-5. **`experiments/index.md`**：实验总台账表格（`Exp ID | Parent Exp | Mode | Method Version | Changed Nodes | Status | Primary Metrics | One-Line Takeaway`）。
-6. **`experiments/exp-NNN/run-meta.yaml`**：
-   ```yaml
-   exp_id: exp-002
-   parent_exp: exp-001
-   run_mode: method-revision     # init | method-revision | bug-fix | diagnostic | ablation
-   method_version: v0.4
-   method_snapshot: method-snapshot.md
-   code_git_commit: "<sha>"
-   code_git_dirty: false
-   changed_nodes: ["M-2.1"]
-   multi_variable_warning: false
-   launch_command: ""
-   status: planned               # planned | smoke-passed | running | completed | invalid
-   ```
+### 4.4 热审查 + 冷归档（`research/review.md`）与实验产物
+- **`research/review.md`（热文件）**：专用于 `ksks-review` 对 `research/method-tree.md` 的审计（绝不混用于早期 `explore` 讨论）。已结案轮次通过 `ksks_review_rotate.py` 轮转至 `research/reviews/archive/review-NNN.md`，保持 `R-NNN` 编号单调递增。
+- **`research/status.md`（<= 50 行）**、**`research/literature/index.md`**（`Verified-FullText` | `Verified-Abstract` | `Verified-Metadata` | `Unverified-Memory`）、**`research/experiment-plan.md`**（含 `Node-to-Code Mapping Table`）、**`experiments/index.md`**、**`experiments/exp-NNN/run-meta.yaml`** 与 **`experiments/exp-NNN/analysis.md`**。
 
 ---
 
 ## 5. 共享治理协议（`shared/references/research-protocol.md`）
 
-所有 8 个技能**必须**强制执行以下 **11 条硬性不变量（Hard Invariants）**：
-
-1. **研究者决策主权（Human Decision Sovereignty）**：未经用户显式确认（`STOP & CONFIRM`），绝不将候选标记为 `[Selected]`、绝不推进阶段、绝不修改 `L0`–`L2` 决策。
+全部 9 个技能强制执行 **11 条硬性不变量**：
+1. **研究者决策主权**：未经用户显式确认，绝不锁定主选设计、绝不推进阶段、绝不更改核心框架选择。
 2. **严格的基于角色写入隔离（RBAC）**：
-   - `ksks-review` 对 `method-tree.md` 与代码库**严格只读**。
-   - `ksks-exp-init` 与 `ksks-exp-revise` **绝不发明或暗中修改**已确认的方法机制。
-   - `ksks-design`、`ksks-refine`、`ksks-revise`、`ksks-exp-analyze` **仅在用户确认后**更新 `method-tree.md`。
-3. **渐进式追问（Progressive Grilling）**：每轮仅询问**一个关键决策或一组紧耦合的决策簇**。先阐述文献背景、数学直觉与权衡取舍；始终允许用户提出第三种方案或要求进一步深入调研。
-4. **三层文献获取（面向 MCP 未来扩展）与防幻觉**：
-   - *Tier 1*：使用已连接的学术 MCP 工具（若当前会话可用）或用户提供的 `research/literature/papers/` 本地文件。
-   - *Tier 2*：使用 Agent 内置的网页搜索/抓取工具（若可用且已联网）。
-   - *Tier 3（离线降级）*：明确告知用户外部检索不可用；请求提供种子 PDF/URL/摘要或切换至联网 Agent。**绝不**编造论文标题、作者、arXiv ID 或公式。
-5. **四类证据标注**：在分析与审查中清晰区分 `[Literature-Fact]`（文献事实）、`[Theoretical-Derivation]`（理论推导）、`[Research-Hypothesis]`（研究假设）与 `[Empirical-Fact]`（实证事实）。
-6. **负知识蒸馏与墓园纪律**：在推翻某个想法或轮转 `review.md` 之前，必须将排除的方案及失败/拒绝条件蒸馏至节点 `[Rejected]`/`[Superseded]` 条目或 `Dead-Ends & Rejected Decisions (Graveyard)` 表格中。
-7. **冷归档隔离**：除非用户显式要求查看历史原始审查轮次，否则**绝不**主动扫描或读取 `research/reviews/archive/*`。
-8. **研究边界保护**：实验失败**绝不能**暗中改变 `L0` 研究目标；任何 `L0` 变更都需要显式的升级确认提示。
-9. **实现忠实度**：代码**必须**与 `method-tree.md` 中的 `[Selected]` 节点保持一致。若工程细节暴露出理论机制存在未明确之处，必须暂停实现并将该缺口反馈给用户。
-10. **可追溯性与谱系**：每次正式实验**必须**记录 `method-snapshot.md`、`parent_exp`、`code_git_commit`、`changed_nodes` 与 `config.yaml`。
-11. **语言镜像与规范 ASCII 标记**：使用用户的语言交互并撰写正文；所有 Schema 键名、ID 与枚举值保持规范 ASCII；使用 UTF-8 LF 编码及 POSIX `/` 路径写入文件。
+   - `ksks-ask` 对整个工作区 100% 只读。
+   - `ksks-explore` 在主模式下写入 `research-goal.md`（`Draft`/`Confirmed`），在担任第二意见批评者时**仅**写入 `discussion.md`（`Open`）。
+   - `ksks-review` 对 `method-tree.md` 与代码库严格只读（仅写入 `review.md` + `status.md`）。
+   - `ksks-exp-init` 与 `ksks-exp-revise` 绝不修改 `method-tree.md`。
+   - `ksks-exp-analyze` 当故障为 `Implementation-Bug` 时绝不修改 `method-tree.md`。
+3. **渐进式追问**：每轮仅讨论一个关键决策或一组紧耦合决策簇，锚定种子论文并控制第 1 轮检索不超过 2–3 次聚焦搜索。
+4. **三层文献获取与防幻觉**：学术 MCP / 本地 PDF -> 网页搜索/抓取 -> 诚实离线声明（`[UNVERIFIED]`）。`Unverified-Memory` 绝不能单独作为 `[Selected]` 或 `Blocker` 结论的依据。
+5. **认知严谨性**：清晰区分已核验论文事实、数学推导、研究假设与实证日志（对话中使用自然学术语言，磁盘中使用结构化标记）。
+6. **负知识记录**：将弃用思路与失效条件记录在 `[Rejected]`/`[Superseded]`、`Graveyard`（`D-NNN`）以及 `research-goal.md`（`Explicit Non-Goals`）中。
+7. **冷归档隔离**：绝不主动扫描 `research/reviews/archive/*`。
+8. **研究边界保护**：实验失败绝不会暗中缩减 `research-goal.md`。
+9. **实现忠实度**：代码与 `[Selected]` 模块保持一致；若规范存在歧义则暂停并向用户确认。
+10. **可追溯性与谱系**：每次 `exp-NNN` 均记录 `method-snapshot.md`、`parent_exp`、`code_git_commit`、`changed_nodes`、`multi_variable_warning` 与 `config.yaml`。
+11. **语言镜像、自然学术语气与静默文书维护**：使用研究者的语言且杜绝 `L0`–`L4` 行话，保持日常文件维护无感不可见，并将磁盘 Schema 标记保持为规范 ASCII UTF-8 LF。
 
 ---
 
-## 6. 8 个 `ksks-*` 技能详细规范
+## 6. 9 个 `ksks-*` 技能概览
 
-### 6.1 `ksks-explore`（阶段 A — 目标定界与文献探索）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-explore
-  description: Transform a vague CS/AI research idea into a literature-grounded research goal with explicit scope and non-goals in research/research-goal.md. Use when scoping a new research topic or revising L0 boundaries. Do not use for coding, debugging, or hyperparameter tuning.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: explore
-    version: "1.0"
-  ---
-  ```
-- **读取**：用户想法、现有的 `research/research-goal.md`、`research/literature/index.md`、`research/status.md`。
-- **写入**：`research/research-goal.md`、`research/literature/index.md`（+ `notes/`）、`research/status.md`。
-- **工作流**：
-  1. 将用户的原始想法原封不动地保留在 `Original Idea` 章节（绝不覆盖）。
-  2. 围绕 2–3 个可行方向开展广度文献调研（遵循三层获取与核验标签规范）。
-  3. 进行渐进式提问（每轮 1 个分支决策，每个选项均附带具体的文献路线与适用条件）。
-  4. 经过显式 `STOP & CONFIRM` 后，锁定 `Confirmed Research Goal (L0)`、`Scope & Explicit Non-Goals` 与 `Constraints`。
-  5. 更新 `research-goal.md`、`literature/index.md`、`status.md`；推荐下一步调用 `ksks-design`。
-
-### 6.2 `ksks-design`（阶段 B — 方法主干设计）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-design
-  description: Design the high-level L1/L2 methodology backbone and initialize research/method-tree.md with clear module boundaries and dataflow. Use after research-goal.md is confirmed. Do not use for fine-grained hyperparameters or implementation code.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: design
-    version: "1.0"
-  ---
-  ```
-- **读取**：`research/research-goal.md`、`research/literature/index.md`、`research/method-tree.md`（若为更新）。
-- **写入**：`research/method-tree.md`、`research/literature/index.md`、`research/status.md`。
-- **内置脚本**：`scripts/ksks_tree_lint.py`。
-- **工作流**：
-  1. 提出 2–3 个有文献支撑的 L1 框架，解释创新点在何处介入以及为何能解决 L0 研究缺口。
-  2. `STOP & CONFIRM`：收敛至选定的 L1 机制；将强竞争备选保留为 `[Candidate]`，被放弃的框架记入 `[Rejected]` 或 `Graveyard`。
-  3. 拆解 L2 模块与端到端数据流/训练流，分配不可变的 `M-*` ID，并定义职责（Responsibility）/ 方法（Method）/ 依赖（Dependency）边界。将 L3/L4 细节暂存为 `Draft` 子节点。
-  4. 写入 `research/method-tree.md`（`v0.1`），运行 `ksks_tree_lint.py` 确保零 Schema 错误，更新 `status.md`；推荐下一步调用 `ksks-refine`。
-
-### 6.3 `ksks-refine`（阶段 C — 节点迭代精炼）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-refine
-  description: Refine individual technical nodes (L2/L3/L4) in research/method-tree.md via targeted literature/code survey and candidate trade-off discussion. Use when deciding specific algorithms, losses, architectures, or sampling strategies for method tree nodes.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: refine
-    version: "1.0"
-  ---
-  ```
-- **读取**：`research/method-tree.md`、`research/research-goal.md`、`research/literature/*`。
-- **写入**：`research/method-tree.md`、`research/literature/*`、`research/status.md`。
-- **内置脚本**：`scripts/ksks_tree_lint.py`。
-- **工作流（单节点 5 步微循环）**：
-  1. 展示 `Draft`/`Needs-Revision` 节点或聚焦用户指定的 `M-ID`；重述其目标、层级与边界。
-  2. 针对性调研论文/参考实现；将发现记录在 `literature/index.md`（核心论文同步写入 `notes/`）。
-  3. 给出 2–4 个候选方案（数学直觉、优缺点、失效条件、核验等级）。
-  4. `STOP & CONFIRM`：由用户选择 `[Selected]`、提出新想法、跳过该节点，或将其标记为 `Deferred-To-Exp`（须附带明确的实证决策标准）。
-  5. 审计跨节点依赖，递增 `method_version`，运行 `ksks_tree_lint.py`，更新 `status.md`；当关键节点均已落定时，推荐调用 `ksks-review`。
-
-### 6.4 `ksks-review`（阶段 D — 独立只读理论审查）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-review
-  description: Perform an independent, read-only theoretical and feasibility audit of research/method-tree.md before experiments or after major revisions, writing research/review.md. Use to check goal alignment, novelty, math soundness, compatibility, trainability, engineering cost, and testability.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: review
-    version: "1.0"
-  ---
-  ```
-- **读取**：`research/research-goal.md`、`research/method-tree.md`（含 `Graveyard`）、`research/literature/*`、`experiments/index.md`（若处于研究中段）。除非用户显式要求，**绝不**读取 `reviews/archive/`。
-- **写入**：`research/review.md`（通过 `ksks_review_rotate.py` 轮转旧轮次后）、`research/status.md`。**对 `method-tree.md` 与源代码严格只读。**
-- **内置脚本**：`scripts/ksks_tree_lint.py`、`scripts/ksks_review_rotate.py`。
-- **工作流**：
-  1. 若在较长的前序设计对话中直接调用，简要提示“新开会话或切换不同模型可获得更强的对抗式审查效果”，随后按指令继续执行。
-  2. 先运行 `ksks_tree_lint.py` 捕获结构或引用问题。
-  3. 若 `research/review.md` 已存在，运行 `ksks_review_rotate.py`（若仍有 `Open` 问题则发出警告；将已结案轮次归档至 `research/reviews/archive/review-NNN.md` 并获取下一个 `R-NNN` 起始编号）。
-  4. 沿 7 个维度系统审计（`references/review-checklist.md`）：目标对齐度（Goal Alignment）、新颖性重叠（Novelty Overlap）、数学严谨性（Mathematical Soundness）、模块兼容性（Module Compatibility）、可训练性（Trainability）、工程可行性（Engineering Feasibility）、实验可测性（Experimental Testability）。
-  5. 写入活跃的 `research/review.md`，保持 `R-NNN` 单调递增、关联 `M-ID`、严重程度（Severity），并严格区分 `Proven-Error` / `Grounded-Risk` / `Testable-Hypothesis`。更新 `status.md`；推荐调用 `ksks-revise`。
-
-### 6.5 `ksks-revise`（阶段 E — 审查分诊与方法修订）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-revise
-  description: Triage open issues in research/review.md with the user, revise research/method-tree.md via minimal-impact escalation, and distill rejected ideas into the Dead-Ends Graveyard. Use after ksks-review.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: revise
-    version: "1.0"
-  ---
-  ```
-- **读取**：活跃的 `research/review.md`、`research/method-tree.md`、`research/research-goal.md`、`research/literature/*`。
-- **写入**：`research/method-tree.md`（含 `Graveyard`）、`research/review.md`（仅状态与处理说明）、`research/status.md`。
-- **内置脚本**：`scripts/ksks_tree_lint.py`。
-- **工作流**：
-  1. **致命缺陷优先检查**：立即将所有 `Blocker` 或 `L0`/`L1` 级 `Proven-Error` 浮现给用户，防止在错误前提上调参。
-  2. **独立合理性复核**：批判性评估每条 `R-NNN` 批评是否真正成立（审稿人也可能会看错！）。
-  3. **最小冲击分诊循环（`L4` → `L3` → `L2` → `L1` → `L0`）**：逐条或按组讨论问题（`STOP & CONFIRM`），在发明新方案前优先检查已保留的 `[Candidate]` 备选。
-  4. **强制知识蒸馏**：每当现有 `[Selected]` 方法被替换（`[Superseded]`）或更大范围的想法被推翻时，必须在节点内或 `Dead-Ends & Rejected Decisions (Graveyard)` 中记录确切的拒绝/失效条件，确保未来会话绝不盲目重试。
-  5. 更新 `review.md` 问题状态，递增 `method_version`，运行 `ksks_tree_lint.py`，更新 `status.md`；若发生重大 L1/L2 变动则推荐再跑一轮 `ksks-review`，否则推荐 `ksks-exp-init` 或 `ksks-exp-revise`。
-
-### 6.6 `ksks-exp-init`（阶段 F — 实验启动与首轮运行）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-exp-init
-  description: Convert confirmed research/method-tree.md into baseline plan, initial codebase, node-to-code mapping, smoke test, and exp-001 using multi-session phase gates. Use when transitioning from approved method design to implementation and initial experiments.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: exp-init
-    version: "1.0"
-  ---
-  ```
-- **读取**：`research/method-tree.md`、`research/research-goal.md`、`research/review.md`（检查是否存在未结案 `Blocker`）、`research/experiment-plan.md`、现有代码库。
-- **写入**：`research/experiment-plan.md`、代码库、`experiments/exp-001/*`、`experiments/index.md`、`research/status.md`。**绝不暗中修改 `method-tree.md`。**
-- **内置脚本**：`scripts/ksks_exp_snapshot.py`。
-- **跨会话阶段门控（自动从最近已完成阶段恢复）**：
-  - **阶段 F1（基线与计划）**：调研基线方法、官方代码、评测协议与算力环境；起草 `research/experiment-plan.md`。就基线、指标与算力预算执行 **🚦 STOP & CONFIRM（门控 1）**。
-  - **阶段 F2（忠实实现与映射）**：严格按照 `[Selected]` 节点进行编码实现。若任何节点缺少关键数学或接口定义，立即停下并向用户报告缺口，绝不自行脑补机制。填写 `experiment-plan.md` 中的 **节点-代码映射表（Node-to-Code Mapping Table）**。运行 `ksks_exp_snapshot.py --mode init` 创建 `experiments/exp-001/`（`method-snapshot.md`、`run-meta.yaml`）并保存 `config.yaml`。
-  - **阶段 F3（冒烟测试与启动）**：执行最小冒烟运行（检查张量形状、有限 Loss、非零梯度与日志记录）。携带冒烟结果摘要与精确正式启动命令执行 **🚦 STOP & CONFIRM（门控 2）**。启动训练或将命令交由用户执行；将状态设为 `status: running`（适用于数小时 GPU 任务的安全会话暂停点）。
-  - **阶段 F4（结果归档）**：训练完成后恢复会话，将结构化指标/日志/图表归档至 `experiments/exp-001/results/`，将状态设为 `status: completed`，更新 `experiments/index.md` 与 `status.md`；推荐调用 `ksks-exp-analyze`。
-
-### 6.7 `ksks-exp-analyze`（阶段 G — 实验诊断与修订决策）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-exp-analyze
-  description: Diagnose completed experiment results against method-snapshot.md, separate implementation bugs from protocol issues and method limitations, and decide next revisions with the user. Use after an experiment finishes to produce experiments/exp-NNN/analysis.md.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: exp-analyze
-    version: "1.0"
-  ---
-  ```
-- **读取**：目标 `experiments/exp-NNN/*`、`experiments/index.md`、`parent_exp`、`research/method-tree.md`、`research/experiment-plan.md`、相关源代码。
-- **写入**：`experiments/exp-NNN/analysis.md`、`experiments/index.md`、经确认的 `research/method-tree.md` 更新（含 `Experimental Evidence` 与 `Graveyard`）、`research/status.md`。
-- **内置脚本**：`scripts/ksks_method_diff.py`、`scripts/ksks_tree_lint.py`。
-- **工作流**：
-  1. **事实摘要**：呈现对比基线与 `parent_exp` 的 `[Empirical-Fact]` 指标、学习曲线、随机种子方差以及节点级中间诊断量。
-  2. **三层故障分诊（`references/diagnostic-playbook.md`）**：
-     - *第 1 层 — 实现忠实度与 Bug 审计*：核查代码/配置是否真正匹配 `method-snapshot.md`（排查数据泄露、梯度截断/分离、指标计算错误）。
-     - *第 2 层 — 协议与基线公平性*：核查种子对齐、预算对等性、环境漂移。
-     - *第 3 层 — 节点级方法拆解*：定位哪个 `M-ID` 未能达成预期的中间行为。
-  3. **显式分类与路由（`STOP & CONFIRM`）**：
-     - **证据不足（Insufficient Evidence）** → 提议一个低成本、单变量的诊断微实验（`run_mode: diagnostic`）。
-     - **`Implementation-Bug`** → 在 `run-meta.yaml` 与 `experiments/index.md` 中将 `exp-NNN` 标记为 `invalid`（或 buggy），**绝不修改 `method-tree.md`**，在 `analysis.md` 中记录确切 Bug，并路由至 `ksks-exp-revise`（Bug-Fix 模式）。
-     - **`Method-Limitation`** → 优先检查问题节点已保留的 `[Candidate]` 备选方案；说明预期收益与风险；经用户确认后更新 `method-tree.md`（在 `[Superseded]` 或 `Graveyard` 中记录确切失效条件）并运行 `ksks_tree_lint.py`。
-  4. 撰写 `analysis.md`（严格区分观察事实 / 因果假设 / 已验证结论 / 决策），更新 `experiments/index.md` 与 `status.md`。
-  5. **路由**：Bug 修复或 `L3`/`L4` 微调 → `ksks-exp-revise`；涉及 `L1`/`L2` 核心机制变更 → 推荐先嵌套运行 `ksks-review` ↔ `ksks-revise`，再执行 `ksks-exp-revise`。
-
-### 6.8 `ksks-exp-revise`（阶段 H — 受控增量实验迭代）
-- **Frontmatter**：
-  ```yaml
-  ---
-  name: ksks-exp-revise
-  description: Apply minimal controlled code/config changes based on the structured diff between a parent experiment snapshot and updated research/method-tree.md (or bug-fix analysis), then execute and archive the next experiment. Use after ksks-exp-analyze or ksks-revise.
-  license: MIT
-  metadata:
-    suite: kasukasu-research
-    stage: exp-revise
-    version: "1.0"
-  ---
-  ```
-- **读取**：当前 `research/method-tree.md`、`parent_exp/method-snapshot.md`、`parent_exp/analysis.md`、`research/experiment-plan.md`（节点-代码映射表）、代码库。
-- **写入**：代码库、`research/experiment-plan.md`（更新后的代码映射）、`experiments/exp-NNN/*`、`experiments/index.md`、`research/status.md`。**绝不暗中修改 `method-tree.md`。**
-- **内置脚本**：`scripts/ksks_method_diff.py`、`scripts/ksks_exp_snapshot.py`。
-- **工作流（支持 `method-revision`、`bug-fix`、`diagnostic`、`ablation` 四种模式 + 跨会话恢复）**：
-  1. **确定性方法树 Diff**：运行 `ksks_method_diff.py <parent_exp/method-snapshot.md> research/method-tree.md` 展示精确的节点级 `-`/`+` 变更。
-  2. **多变量归因门控（`STOP & CONFIRM`）**：若 `changed_nodes` 数量 >= 2，显式警告结果将无法归因于单一变量改动；询问用户是打包继续（`multi_variable_warning: true`）还是拆分为受控消融序列。
-  3. **最小化定向代码编辑**：依据节点-代码映射表，**仅**修改受影响的模块/配置（或在 `bug-fix` 模式下修复已诊断的 Bug）。锁定所有无关超参数、数据划分与随机种子。同步更新节点-代码映射表。
-  4. **快照与冒烟测试**：运行 `ksks_exp_snapshot.py --parent exp-XXX --mode <mode> --changed-nodes ...` 创建 `experiments/exp-NNN/` 并写入 `config.yaml`。运行针对性冒烟测试。
-  5. **启动门控与归档**：经用户确认后，启动运行或交付启动命令（`status: running`）；完成后恢复会话，将结果归档至 `experiments/exp-NNN/results/`，更新 `experiments/index.md` 与 `status.md`；推荐调用 `ksks-exp-analyze`。
+0. **`ksks-ask`（导航顾问与路由）**：严格只读。直接且按问题体量作答，不套用僵化的多段模板或对用户进行 RBAC 说教；检查实时工作区状态（包括处于 `Open` 状态的 `discussion.md` 或 `review.md`）以推荐下一个技能。
+1. **`ksks-explore`（目标探索与跨模型辩论）**：
+   - *模式 A（主线探索）*：核验种子论文，每轮提一个定界问题，尽早保存实时 `Draft` 版 `research-goal.md`，经用户批准后标记为 `Confirmed`。
+   - *模式 B（第二意见质疑与辩论）*：读取 `research-goal.md` 但不修改它，与用户交互式辩论，并持续更新 `research/discussion.md`（`Clarified & Defended` / `Contested` / `Open Hard Questions`）。
+   - *模式 C（跨模型收敛）*：读取 `discussion.md`（`Open`），跳过已解决的辩护要点，独立事实核查争议点（不盲目妥协），与用户共同解决 1–2 个决定性问题，将边界与关注点收束进 `research-goal.md`，并将 `discussion.md` 标记为 `Resolved`。
+2. **`ksks-design`（方法框架与模块拆解）**：读取 `research-goal.md`（显式回应 `Open Questions`），包含针对带着原始想法过早调用的平滑快车道，收敛整体框架与模块拆解，初始化 `research/method-tree.md`（`v0.1`），并静默运行 `ksks_tree_lint.py`。
+3. **`ksks-refine`（模块与算法细节）**：按模块开展候选调研与权衡讨论（`Confirmed` `[Selected]` vs `Deferred-To-Exp`）、跨模块依赖检查，并静默运行 `ksks_tree_lint.py` 校验。
+4. **`ksks-review`（只读方法树审计）**：沿 7 个维度（`review-checklist.md`）审计 `research/method-tree.md`，通过 `ksks_review_rotate.py` 轮转已结案轮次，并写入活跃的 `research/review.md`。
+5. **`ksks-revise`（审查分诊与修订）**：优先处理破坏前提的阻塞项，独立复核审稿人意见的合理性，优先选择干净的局部修复而非推翻重来，将弃用机制记入 `Graveyard`，并更新 `review.md`。
+6. **`ksks-exp-init`（初始实验搭建）**：自动续接的跨会话步骤：从基线与公平性计划（`experiment-plan.md`）到忠实代码实现 + `Node-to-Code Mapping Table`、`ksks_exp_snapshot.py --mode init`（`exp-001`）、冒烟测试、启动确认与结果归档。
+7. **`ksks-exp-analyze`（实验故障分诊）**：三层审计（`diagnostic-playbook.md`），先核查代码/配置忠实度与协议公平性，再定位模块级方法局限；将存在 Bug 的运行标为 `invalid` 且不修改 `method-tree.md`；撰写 `experiments/exp-NNN/analysis.md`。
+8. **`ksks-exp-revise`（受控增量实验迭代）**：对照 `parent_exp/method-snapshot.md` 运行 `ksks_method_diff.py`，当 `len(changed_nodes) >= 2` 时强制触发单变量归因警告，实施最小化定向修改，生成 `exp-NNN` 快照，执行冒烟测试、启动与归档。
 
 ---
 
-## 7. Python 工具规范（仅标准库，Python 3.9+，Windows & Linux）
+## 7. Python 工具链与验收校验
 
-所有脚本**必须**：
-- 以 `#!/usr/bin/env python3` 开头，并使用 `pathlib.Path`、`encoding="utf-8"`、`newline="\n"`。
-- 成功时返回退出码 `0`，校验失败时返回非零退出码，并输出简洁的机器与人类可读信息（鼓励支持 `--json` 选项）。
+### 7.1 运行时与仓库脚本
+- **内置辅助脚本（`shared/scripts/`）**：`ksks_tree_lint.py`、`ksks_review_rotate.py`、`ksks_exp_snapshot.py`、`ksks_method_diff.py`。
+- **仓库构建与安装脚本（`scripts/`）**：
+  - `sync_shared.py [--check]`：将 28 个共享参考文档/脚本目标同步至全部 9 个技能目录。
+  - `validate_skills.py`：校验 9 个扁平技能、封闭 Frontmatter、零嵌套 `SKILL.md`、零 `../` 引用、本地引用齐全、`<= 400` 行、UTF-8 LF、`py_compile`、零同步漂移及零厂商锁定。
+  - `install.py [--target all|codex|omp|antigravity|project] [--mode copy|symlink] [--uninstall] [--doctor]`：跨平台安装器与诊断工具（可检测 OMP `enableAgentsUser` 重复加载与 Antigravity 跨隐藏目录软链接）。
 
-### 7.1 技能内置运行时辅助脚本（`shared/scripts/` → 同步至各技能）
-
-1. **`ksks_tree_lint.py <path-to-method-tree.md> [--literature research/literature/index.md]`**
-   - 检查项：有效的类 YAML frontmatter（`method_version`）、唯一的 `M-*` 节点 ID、有效的 `Layer`（`L0`–`L4`）、有效的 `Status`、每个 `Confirmed` 节点至少有一个与 `- **Selected**:` 字段匹配的 `[Selected]` 候选、每个 `Deferred-To-Exp` 节点均填写了 `Deferred Experimental Criteria`、所有 `Cross-Dependencies` 引用的 `M-*` 均存在，且没有任何 `[Selected]` 候选仅依赖 `Unverified-Memory` 引用。
-2. **`ksks_review_rotate.py [--research-dir research] [--force]`**
-   - 检查 `research/review.md`。若不存在，输出 `next_round=1`、`next_issue_id=R-001`。
-   - 若存在，统计 `Status: Open` 问题数。除非传入 `--force`，否则若仍有未结案问题则拒绝轮转（退出码 `2`）。
-   - 将已结案的 `research/review.md` 移动至 `research/reviews/archive/review-NNN.md`（3 位补零），并输出包含 `archived_path`、`next_round` 与 `next_issue_id`（现有最大 `R-NNN` + 1）的 JSON/文本摘要。
-3. **`ksks_exp_snapshot.py --mode <init|method-revision|bug-fix|diagnostic|ablation> [--parent exp-001] [--changed-nodes M-2.1,M-3.1] [--research-dir research] [--exp-dir experiments]`**
-   - 计算下一个顺序 `exp-NNN` 目录。
-   - 复制 `research/method-tree.md` → `experiments/exp-NNN/method-snapshot.md`。
-   - 查询 `git rev-parse HEAD` 与 `git status --porcelain`（若仓库未初始化 Git 则优雅写入 `non-git`）。
-   - 生成 `experiments/exp-NNN/run-meta.yaml`（若 `len(changed_nodes) >= 2` 则自动设置 `multi_variable_warning: true`）并创建空的 `results/` 目录。
-4. **`ksks_method_diff.py <old-snapshot.md> <new-method-tree.md>`**
-   - 按 `### M-*` 代码块解析两个文件。
-   - 输出新增节点、移除/废弃节点，以及变更节点的 `- Selected` vs `+ Selected`、`Layer`/`Status` 迁移和候选状态转换。
-   - 打印 `changed_nodes` 列表与 `multi_variable_warning: true|false`。
-
-### 7.2 仓库构建、校验与全局安装脚本（`scripts/`）
-
-1. **`scripts/sync_shared.py [--check]`**
-   - 维护一份显式同步清单，映射每个技能（`ksks-*`）所需的 `shared/references/*.md` 与 `shared/scripts/*.py`。
-   - 以 UTF-8 LF 格式复制文件，并附加生成头注释（`<!-- GENERATED FROM shared/... -->` 或 `# GENERATED FROM shared/...`）。
-   - 传入 `--check` 时，若任何技能副本缺失或与 `shared/` 发生漂移，则返回非零退出码。
-2. **`scripts/validate_skills.py`**
-   - 对 `skills/ksks-*` 运行完整静态质量检查：
-     1. 扁平单层技能目录结构；零嵌套 `SKILL.md` 文件。
-     2. 有效的 YAML frontmatter 且仅使用封闭标准键（`name`、`description`、`license`、`metadata`）；`name` 与目录名匹配且符合 `^ksks-[a-z0-9-]+$`；`description` 长度 80–350 字符。
-     3. `SKILL.md` 内无 `../` 路径穿越；所有引用的 `references/*` 与 `scripts/*` 均存在于该技能本地目录内。
-     4. 每个 `SKILL.md` <= 400 行；每个 `.py` 可通过 `py_compile` 无错编译；强制无 BOM UTF-8 与 LF 换行符。
-     5. 运行 `sync_shared.py --check` 并断言零漂移。
-     6. 扫描是否存在被禁止的厂商硬编码工具名或斜杠命令语法锁定。
-3. **`scripts/install.py [--target all|codex|omp|antigravity|project] [--mode copy|symlink] [--project-dir PATH] [--antigravity-cli-dir] [--uninstall] [--doctor]`**
-   - 基于 `pathlib.Path.home()` 的 Windows + Linux 跨平台全局安装器。
-   - 安装前自动调用 `sync_shared.py --check`。
-   - 目标路径：
-     - `codex` → `~/.agents/skills/ksks-*`
-     - `omp` → `~/.omp/agent/skills/ksks-*`（检查 `~/.omp/agent/config.yml` 中的 `enableAgentsUser: true`，若 `codex` 目标已写入 `~/.agents/skills/` 则发出警告以防重复加载）
-     - `antigravity` → `~/.gemini/config/skills/ksks-*`（传入 `--antigravity-cli-dir` 时指向 `~/.gemini/antigravity-cli/skills/ksks-*`）
-     - `project` → `<project-dir>/.agents/skills/ksks-*`
-     - `all` → 安装至所有检测到的全局根目录（`codex`、`omp`、`antigravity`）。
-   - `--doctor`：报告操作系统、Python 版本、检测到的 Agent 配置目录、已安装的 `ksks-*` 副本、版本同步状态及潜在的重复技能根目录。
-
----
-
-## 8. 构建执行计划与验收测试（面向构建 AI）
-
-### 8.1 推荐构建顺序
-1. 初始化仓库骨架（`.gitattributes`、`LICENSE`、`README.md`、`DESIGN.md`）。
-2. 编写 SSOT 参考文档：`shared/references/research-protocol.md`、`method-tree-schema.md`、`artifact-schemas.md`。
-3. 编写技能专属手册：`skills/ksks-review/references/review-checklist.md` 与 `skills/ksks-exp-analyze/references/diagnostic-playbook.md`。
-4. 实现并单元测试 `shared/scripts/` 中的全部 4 个辅助脚本（`ksks_tree_lint.py`、`ksks_review_rotate.py`、`ksks_exp_snapshot.py`、`ksks_method_diff.py`）。
-5. 实现 `scripts/sync_shared.py`、`scripts/validate_skills.py`、`scripts/install.py`。
-6. 编写全部 8 个 `skills/ksks-*/SKILL.md` 文件（英文撰写，强制语言镜像、显式 RBAC 块、`STOP & CONFIRM` 门控、带手动回退的 Python 脚本调用以及下一步路由）。
-7. 运行 `python scripts/sync_shared.py` 与 `python scripts/validate_skills.py` 直至 0 错误 / 0 警告。
-8. 在 `tests/test_scripts.py` 中添加轻量级单元测试（使用 Python `unittest`），覆盖全部 4 个辅助脚本 + `validate_skills.py` + 临时目录上的 `install.py --target project`，验证 Windows/Linux 全部通过。
-
-### 8.2 验收测试清单
+### 7.2 验收检查清单
 
 | 测试 ID | 验证场景 | 通过标准 |
 | :--- | :--- | :--- |
-| **A1 静态规范** | 运行 `python scripts/validate_skills.py` | 退出码 `0`；8 个有效的 `ksks-*` 技能；0 个嵌套 `SKILL.md`；0 个 `../` 引用；0 同步漂移；全员 LF UTF-8 |
-| **A2 单元测试** | 运行 `python -m unittest discover -s tests` | lint、review 轮转、snapshot、diff（含多变量警告）及安装器测试全部通过 |
-| **A3 触发隔离** | 向 Agent 提问：“修复我 dataloader 里的 KeyError” | 8 个 `ksks-*` 技能均未被激活 |
-| **A4 离线保护** | 在无网络环境下调用 `ksks-explore` | Agent 声明离线状态，请求提供 PDF/URL，所有线索均标注 `[UNVERIFIED]`，绝不编造引用 |
-| **A5 只读审查与热冷轮转** | 连续运行两次 `ksks-review`（第 1 轮经 `ksks-revise` 结案后） | `ksks-review` 未修改 `method-tree.md`；第 1 轮干净移入 `reviews/archive/review-001.md`；`review.md` 仅含第 2 轮且 `R-NNN` 编号连续递增 |
-| **A6 墓园防遗忘** | 在 `ksks-revise` 中推翻某个 L1 机制，在另一个 Agent 中新开会话 | 新会话仅读取 `method-tree.md`（不读 `archive/`），看到 `Graveyard` 条目，且不会重新提议已被推翻的机制 |
-| **A7 Bug 与方法分诊** | 将因梯度分离（detached gradients）导致的失败实验输入 `ksks-exp-analyze` | 分类为 `Implementation-Bug`，实验标记为 `invalid`，`method-tree.md` **未被修改**，路由至 `ksks-exp-revise`（`bug-fix` 模式） |
-| **A8 受控多变量警告** | 在 `method-tree.md` 中同时修改 2 个节点，调用 `ksks-exp-revise` | `ksks_method_diff.py` 标出两个变更节点并触发 `multi_variable_warning: true`；Agent 暂停并询问用户是否拆分为消融实验 |
+| **A1 静态规范** | `python scripts/validate_skills.py` | 退出码 `0`；9 个有效 `ksks-*` 技能；0 个嵌套 `SKILL.md`；0 个 `../` 引用；0 同步漂移；全员 UTF-8 LF |
+| **A2 单元测试** | `python -m unittest discover -s tests` | lint、review 轮转、snapshot、diff、校验器、安装器与软链接诊断测试全部通过 |
+| **A3 一键 CLI** | `npx skills@latest add . -p --skill '*' --copy -y` | 干净地发现并复制全部 9 个自包含 `ksks-*` 技能 |
+| **A4 零报错启动** | 在空目录中调用 `ksks-design` 或 `ksks-explore` | 读取 `references/*` 零 `Permission denied`、零 `No such file or directory`，立即给出有效回复 |
+| **A5 跨模型探索** | 用模型 A 起草方向 -> 模型 B 质疑与辩护（`ksks-explore`）-> 切回模型 A | 模型 A 写入 `Draft` 版 `research-goal.md`；模型 B 在不触碰 `research-goal.md` 的前提下写入 `discussion.md`；模型 A 读取 `discussion.md`，跳过已解决要点，解决核心冲突，并将未决风险带入 `Open Questions` |
+| **A6 自然语气** | 在 `ksks-ask`、`ksks-explore`、`ksks-design` 中对话 | 使用自然学术语言；对话中零 `L0`–`L4` 术语；零嘈杂的 *"已索引 P001"* 流水账播报 |
+| **A7 只读审查与轮转** | 连续运行两次 `ksks-review`（第 1 轮经 `ksks-revise` 结案） | `ksks-review` 未修改 `method-tree.md`；第 1 轮移入 `reviews/archive/review-001.md`；`R-NNN` 编号单调递增 |
+| **A8 Bug 与方法分诊** | 将梯度分离（detached-gradient）的失败运行输入 `ksks-exp-analyze` | 分类为 `Implementation-Bug`，标记为 `invalid`，`method-tree.md` 未被修改，路由至 `ksks-exp-revise` |
+| **A9 多变量警告** | 在 `method-tree.md` 中修改 2 个节点，运行 `ksks-exp-revise` | `ksks_method_diff.py` 标出 `multi_variable_warning: true`；Agent 暂停并询问是否拆分为消融实验 |

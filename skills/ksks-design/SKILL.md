@@ -35,7 +35,7 @@ Translate a confirmed research goal (`research/research-goal.md`) into a coheren
 
 ### Step 1 — Silent Pre-Flight Check & Smooth Early-Idea Fast-Path
 Check the project root directory first:
-- **If `research/research-goal.md` exists and is confirmed**: Silently read `research-goal.md`, `literature/index.md` (if present), and `method-tree.md` (if present, checking ruled-out ideas at the bottom so dead-ends are never re-proposed), then proceed to **Step 2**.
+- **If `research/research-goal.md` exists and is confirmed**: Silently read `research-goal.md` (paying explicit attention to `## 5. Open Questions` so proposed method frameworks directly address key risks surfaced during exploration), `literature/index.md` (if present), and `method-tree.md` (if present, checking ruled-out ideas at the bottom so dead-ends are never re-proposed), then proceed to **Step 2**. (If `research/discussion.md` still has `status: Open` on an unconfirmed `Draft` goal, mention in one plain sentence that there is still an unfinished direction debate in `research/discussion.md` they may want to wrap up in `ksks-explore` first.)
 - **If `research/` does not exist yet OR the user brings a raw, vague inspiration asking for preliminary survey / clarifying questions**:
   - Do **NOT** stall or lecture about missing files. Help immediately in this turn:
     1. Verify any seed paper/method the user mentioned first, and run **at most 2–3 focused literature searches** (never fabricate citations; mark any unverified offline recall honestly).

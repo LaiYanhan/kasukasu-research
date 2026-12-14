@@ -60,7 +60,7 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 | Stage | Skill | Purpose | Primary Outputs |
 | :---: | :--- | :--- | :--- |
 | **?** | `ksks-ask` | Read-only advisor: answer workflow questions, inspect live progress, and recommend what to run next | None (strictly read-only) |
-| **A** | `ksks-explore` | Scope a raw CS/AI idea into a literature-grounded research goal, explicit non-goals, and constraints | `research/research-goal.md`, `research/literature/index.md` |
+| **A** | `ksks-explore` | Scope a raw CS/AI idea into a literature-grounded research goal (supports multi-model critique & debate via `discussion.md`) | `research/research-goal.md`, `research/discussion.md`, `research/literature/index.md` |
 | **B** | `ksks-design` | Design the overall methodology framework, module boundaries, and end-to-end dataflow | `research/method-tree.md` (`v0.1`) |
 | **C** | `ksks-refine` | Iteratively decide specific module algorithms, losses, and architectures via paper/code comparisons | `research/method-tree.md`, `research/literature/*` |
 | **D** | `ksks-review` | Independent, strictly read-only 7-dimension theoretical and feasibility audit | `research/review.md` (archives closed prior rounds) |
@@ -141,6 +141,7 @@ When using `ksks-*` inside a research project, artifacts are created on demand u
 ├── research/
 │   ├── status.md                  # <= 50-line session-start dashboard
 │   ├── research-goal.md           # Verbatim original idea (append-only), research goal, non-goals
+│   ├── discussion.md              # Cross-model direction critique & user defense log (Open/Resolved)
 │   ├── method-tree.md             # Canonical M-* nodes + Dead-Ends Graveyard
 │   ├── review.md                  # HOT: single active review round
 │   ├── reviews/archive/           # COLD: closed historical rounds (not read by default)

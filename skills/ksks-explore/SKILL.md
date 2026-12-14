@@ -1,22 +1,25 @@
 ---
 name: ksks-explore
-description: Transform a vague CS/AI research idea into a literature-grounded research goal with explicit scope and non-goals in research/research-goal.md. Use when scoping a new research topic or revising problem boundaries. Do not use for coding, debugging, or hyperparameter tuning.
+description: Transform a vague CS/AI research idea into a literature-grounded research goal with explicit scope and non-goals in research/research-goal.md. Use when scoping a new research topic, critiquing an early direction across models, or revising problem boundaries. Do not use for coding or debugging.
 license: MIT
 metadata:
   suite: kasukasu-research
   stage: explore
-  version: "1.0"
+  version: "1.1"
 ---
 
-# `ksks-explore` — Research Goal & Literature Exploration
+# `ksks-explore` — Research Goal Exploration & Cross-Model Direction Debate
 
-Turn an initial or evolving CS/AI research idea into a verified, sharply bounded research goal (`research/research-goal.md`) backed by a structured bibliography (`research/literature/index.md`).
+Turn an initial CS/AI research spark into a verified, sharply bounded research goal (`research/research-goal.md`) backed by real literature (`research/literature/index.md`) — including seamless multi-model direction critique and debate via `research/discussion.md` without manual copy-pasting.
 
 ## Zero-Error Startup & File Boundaries
 
-- **Do NOT read `references/*.md` on startup**: All essential rules and canonical file templates are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/artifact-schemas.md`](references/artifact-schemas.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
+- **Do NOT read `references/*.md` on startup**: All essential rules and canonical file schemas are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/artifact-schemas.md`](references/artifact-schemas.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
 - **Zero-Error Workspace Discovery**: Check the project root directory first before reading anything under `research/`. If `research/` does not exist yet, treat the workspace as a brand-new project without triggering file-not-found errors.
-- **Write Scope**: Write only `research/research-goal.md`, `research/literature/index.md` (+ optional `notes/Pxxx-<slug>.md`), and `research/status.md`. Never edit `method-tree.md`, `review.md`, `experiments/`, or source code; never read `research/reviews/archive/*` unless asked.
+- **Write Scope**:
+  - Primary exploration / convergence mode: `research/research-goal.md`, `research/discussion.md` (marking resolved), `research/literature/index.md` (+ optional `notes/Pxxx-<slug>.md`), `research/status.md`.
+  - Second-opinion critique / debate mode: **`research/discussion.md` ONLY** (+ `research/literature/index.md` if new papers are verified) — **never overwrite `research/research-goal.md` while acting as the critiquing model**.
+  - Never edit `method-tree.md`, `review.md`, `experiments/`, or source code; never read `research/reviews/archive/*` unless asked.
 
 ---
 
@@ -24,42 +27,65 @@ Turn an initial or evolving CS/AI research idea into a verified, sharply bounded
 
 1. **Speak Like a Research Collaborator, Not an OKR Doc**:
    - Converse in the **researcher's active language** (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
-   - Keep internal schema terms (`L0`–`L4`, `Stage A`, `Tier 1/2/3`, `STOP & CONFIRM`, `[Literature-Fact]`, `Verified-Abstract`, `P001`) **strictly inside files on disk**. In your chat reply, use plain academic phrasing (*research goal*, *problem scope*, *core bottleneck*, *related papers*) instead of corporate jargon like *"锁定 L0 目标"*.
+   - Keep internal schema terms (`L0`–`L4`, `Stage A`, `Tier 1/2/3`, `STOP & CONFIRM`, `[Literature-Fact]`, `Verified-Abstract`, `P001`) **strictly inside files on disk**. In chat replies, use plain academic phrasing (*research goal*, *problem scope*, *core bottleneck*, *related papers*).
 2. **Silent Bookkeeping (Do NOT Announce Clerical Actions)**:
-   - Recording the user's raw prompt in `Original Idea`, indexing papers into `research/literature/index.md`, and updating `research/status.md` are **silent background tasks**.
-   - Do **NOT** tell the user *"已将 P001–P003 入库 literature/index.md"*, *"已原样保存你的初始想法"*, or *"已同步更新 status.md"*. Keep your reply focused entirely on the literature landscape, scientific trade-offs, and your clarifying question.
+   - Saving live `Draft` updates to `research/research-goal.md`, updating `research/discussion.md`, indexing papers into `research/literature/index.md`, and refreshing `research/status.md` are **silent background tasks** (only mention `discussion.md` or `research-goal.md` briefly when the user needs to switch models or confirm final completion).
+   - Never output clerical lines like *"已将 P001–P003 入库 literature/index.md"* or *"已同步更新 status.md"*.
 
 ---
 
-## Execution Workflow
+## Three Seamless Modes in `ksks-explore`
 
-### Step 1 — Silent Context Check
-Silently check the project root; if `research/` exists, read existing `status.md`, `research-goal.md`, and `literature/index.md`. Keep the user's raw prompt verbatim for `## 1. Original Idea (Append-Only)` (never overwrite earlier entries when re-scoping).
+Inspect `research/` silently on startup (`research-goal.md`, `discussion.md`, `literature/index.md`) and follow the matching mode:
 
-### Step 2 — Focused Literature Survey (2–3 Queries on Turn 1)
-Map **2–3 plausible research directions** around the raw idea without over-searching on Turn 1:
-1. **Anchor on Seed Papers First**: If the user mentioned a specific paper, benchmark, or method (e.g., `RT-2`), verify that exact anchor first and run **at most 2–3 targeted searches on Turn 1** to map how their idea connects to prior work. Save deeper searches for Turn 2+ after they pick an angle.
-2. **Honest Verification & Anti-Hallucination**:
-   - Prefer connected scholarly MCP tools or local files in `research/literature/papers/`, then built-in web search/fetch on official papers, arXiv pages, and repos.
-   - If external retrieval is unavailable (offline), tell the user briefly and plainly, ask for seed PDFs/URLs/abstracts if needed, mark any memory-only paper recall as unverified (`[UNVERIFIED]` / `Unverified-Memory` in `index.md`), and **never** invent titles, authors, years, arXiv IDs, or equations.
-3. Silently log verified papers (`P001`, `P002`, ...) in `research/literature/index.md` when persisting artifacts.
+### Mode A — Primary Exploration & Live `Draft` Persistence (Model A)
+*(When starting a new idea, continuing direction scoping, or revising boundaries without an open critique)*
 
-### Step 3 — Progressive Scoping Dialogue (One Key Question per Turn)
-Narrow the raw idea into a falsifiable research problem through natural academic discussion:
-1. Contrast the 2–3 concrete directions clearly — explain what existing papers already handle well versus where their assumptions break down.
-2. Ask **one high-leverage clarifying question per turn** (or one tightly coupled choice), gradually sharpening:
-   - The exact failure mode / bottleneck we want to solve and where our mechanism intervenes;
-   - What adjacent problems or assumptions we intentionally leave out of scope;
-   - Practical constraints (hardware/GPU budget, target simulator/dataset, key baselines).
-3. Explain trade-offs before asking, and leave room for the user's own alternative angle.
+1. **Focused Literature Survey (2–3 Queries Max on Turn 1)**:
+   - Anchor on any user-mentioned seed paper/method first (e.g., `RT-2`), then run **at most 2–3 targeted searches** to map 2–3 plausible directions. Save deeper searches for Turn 2+ after the user picks an angle.
+   - Prefer connected scholarly MCP tools or local files in `research/literature/papers/`, then built-in web search/fetch. If offline, state so plainly, mark any memory-only recall `[UNVERIFIED]` (`Unverified-Memory`), and **never** invent titles, authors, years, arXiv IDs, or equations.
+2. **Progressive Scoping Dialogue (One Key Question per Turn)**:
+   - Contrast what existing papers already handle well versus where their assumptions break down.
+   - Ask **one high-leverage clarifying question per turn** to sharpen: (a) the exact bottleneck & intervention locus, (b) explicit exclusions / non-goals, and (c) hardware, simulator/dataset, and baseline constraints.
+3. **Live `Draft` Saving (So Another Model Can Read Anytime)**:
+   - **Do NOT wait until the very last turn to write `research/research-goal.md`!** As soon as a preliminary direction takes shape in conversation, silently write/update `research/research-goal.md` with `status: Draft` (preserving the user's raw initial prompt verbatim in `## 1. Original Idea (Append-Only)`) along with `research/literature/index.md`. That way, the user can open a second model in the same folder at any moment with zero copy-pasting.
+4. **Explicit Final Confirmation**:
+   - Once the research goal, non-goals, and constraints converge, present a clean plain-language summary and wait for explicit user confirmation before flipping `research/research-goal.md` from `status: Draft` to `status: Confirmed` and recommending `ksks-design`.
 
-### Step 4 — Explicit User Confirmation Before Saving the Final Goal
-Once the problem statement, explicit non-goals, and practical constraints are clear, summarize them cleanly in plain language and ask the user to confirm (or adjust) the research goal before marking `research/research-goal.md` as `status: Confirmed`.
+---
 
-### Step 5 — Silent Persistence & Natural Next-Step Pointer
-After confirmation:
-1. Silently write `research/research-goal.md`, `research/literature/index.md`, and `research/status.md` (UTF-8 without BOM, LF `\n`, POSIX `/` paths) using the canonical schemas below.
-2. Briefly confirm that the research goal note is saved and suggest moving to `ksks-design` next to sketch the overall method framework and module breakdown.
+### Mode B — Second-Opinion Critique & Interactive Debate (Model B)
+*(When `research/research-goal.md` already exists on disk AND the user asks you to critique, challenge, review, or stress-test the direction — including follow-up turns where the user defends part of their idea)*
+
+1. **Leave `research/research-goal.md` Strictly Untouched**:
+   - Read `research/research-goal.md` and `research/literature/index.md` directly from disk. Do **NOT** modify `research-goal.md`.
+2. **Rigorous Critique & Honest Back-and-Forth Debate**:
+   - Check for prior-work collisions, broken domain/physical assumptions, vague scope traps, and compute infeasibility (using 1–3 targeted verification searches so your objections rest on real facts rather than vague skepticism).
+   - When the user argues back or defends parts of their idea across turns: acknowledge fairly when a defense holds or clarifies a boundary, and push back honestly (with concrete reasons) where a loophole still remains.
+3. **Continuously Persist Debate State in `research/discussion.md`**:
+   - Silently write `research/discussion.md` (`status: Open`) on Turn 1 of the critique, and **update it silently on every subsequent debate turn** (overwriting any older `Resolved` round so `discussion.md` stays compact and current).
+   - Organize `research/discussion.md` into three crisp sections:
+     - `## 1. Clarified & Defended Points` (objections the user already answered convincingly or resolved by tightening boundaries);
+     - `## 2. Contested Points (Unresolved Disagreements)` (points the user defended where you still see an unclosed flaw or conflicting judgment, recording **both** sides' reasoning fairly);
+     - `## 3. Open Hard Questions` (bottlenecks both sides agree need rethinking in the goal or solving during method design).
+
+---
+
+### Mode C — Digesting Cross-Model Discussion Back in Model A
+*(When `research/discussion.md` exists with `status: Open` and the user returns to think through the feedback and revise the direction)*
+
+1. **Read Both `research-goal.md` and `discussion.md` Directly from Disk**:
+   - Never ask the user to paste what Model B said.
+2. **Filter Settled Defenses & Adjudicate Independently (No Blind Surrender!)**:
+   - **Skip re-hashing Section 1 (`Clarified & Defended Points`)** — treat settled points as done instead of dumping ten questions back onto the table.
+   - **Independent Fact Check**: On `Contested Points` and `Open Hard Questions`, check disputed literature or technical claims objectively (1–2 targeted searches if needed). **Neither blindly fold to Model B nor reflexively flatter a weak defense** — tell the user candidly where their defense stands firm, where Model B caught a real hard constraint, and where Model B overreached.
+3. **Focus on 1–2 Make-or-Break Issues**:
+   - Pull out **only the 1–2 decisive unresolved questions** that determine whether/how the research goal must pivot or narrow, propose concrete adjustment options, and discuss them one focus at a time.
+4. **Fold Outcomes Into `research-goal.md` & Mark `discussion.md` Resolved**:
+   - Once the user settles on the adjusted direction:
+     - Fold clarified boundaries and ruled-out early framings (with brief reasons) into `## 3. Scope & Explicit Non-Goals` and `## 6. Goal Evolution Log`;
+     - Carry surviving method-design challenges from Model B into `## 5. Open Questions` so `ksks-design` inherits them automatically;
+     - Update `research/research-goal.md` (`Draft` if still iterating, `Confirmed` once explicitly approved by the user), set `status: Resolved` in `research/discussion.md`, and silently update `research/status.md`.
 
 ---
 
@@ -68,7 +94,7 @@ After confirmation:
 ### 1. `research/research-goal.md`
 ```markdown
 ---
-status: Confirmed
+status: Draft | Confirmed
 last_updated: YYYY-MM-DD
 last_updated_by: ksks-explore
 ---
@@ -86,7 +112,7 @@ last_updated_by: ksks-explore
 
 ## 3. Scope & Explicit Non-Goals
 - **In Scope**: ...
-- **Explicit Non-Goals**: ...
+- **Explicit Non-Goals**: ... (include ruled-out early framings & boundaries clarified during debate)
 
 ## 4. Constraints
 - **Compute & Hardware**: ...
@@ -94,31 +120,37 @@ last_updated_by: ksks-explore
 - **Target Benchmarks / Baselines**: ...
 
 ## 5. Open Questions
-- ...
+- ... (carry forward key technical risks & watch-points for method design)
 
 ## 6. Goal Evolution Log
-- `YYYY-MM-DD` (`ksks-explore`): Initial research goal scoped and confirmed with user.
+- `YYYY-MM-DD` (`ksks-explore`): ...
 ```
 
-### 2. `research/literature/index.md`
+### 2. `research/discussion.md` (Active Cross-Model Exploration Debate)
 ```markdown
-# Literature Index
+---
+target: research/research-goal.md
+status: Open | Resolved
+last_updated: YYYY-MM-DD
+---
 
-| ID | Year | Title / Short Name | Source / URL | Verification Tier | One-Line Takeaway | Linked Nodes | Local Path |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| P001 | 2023 | Paper Title | https://arxiv.org/abs/xxxx.xxxxx | `Verified-Abstract` | Key takeaway & limitation | `L0` | `-` |
+# Cross-Model Direction Discussion
+
+## 1. Clarified & Defended Points
+- **<Topic>**: <Critique raised -> User's defense/clarification -> Settled boundary>
+
+## 2. Contested Points (Unresolved Disagreements)
+- **<Topic>**:
+  - Critique: ...
+  - User Defense: ...
+  - Remaining Gap: ...
+
+## 3. Open Hard Questions
+- **<Topic>**: <Shared bottleneck to resolve before locking the goal or during method design>
 ```
-*(Allowed `Verification Tier` values on disk: `Verified-FullText` | `Verified-Abstract` | `Verified-Metadata` | `Unverified-Memory`.)*
 
-### 3. `research/status.md` (<= 50 Lines)
-```markdown
-# Research Status Dashboard
-
-- **Last Updated**: YYYY-MM-DD (`ksks-explore`)
-- **Current Stage**: Goal Confirmed
-- **Goal Status**: Confirmed (`research/research-goal.md`)
-- **Method Version**: None yet
-- **Verified Literature**: N papers (`research/literature/index.md`)
-- **Active Blockers**: None
-- **Recommended Next Skill**: `ksks-design`
-```
+### 3. `research/literature/index.md` & `research/status.md` (<= 50 Lines)
+- `research/literature/index.md` table header:
+  `| ID | Year | Title / Short Name | Source / URL | Verification Tier | One-Line Takeaway | Linked Nodes | Local Path |`
+  (`Verification Tier`: `Verified-FullText` | `Verified-Abstract` | `Verified-Metadata` | `Unverified-Memory`).
+- `research/status.md`: concise `<= 50`-line dashboard noting current stage, `research-goal.md` status (`Draft` / `Confirmed`), whether an `Open` `research/discussion.md` awaits discussion, verified paper count, and recommended next skill.
