@@ -174,7 +174,7 @@ python scripts/validate_skills.py
 python -m unittest discover -s tests
 ```
 
-完整的架构规范、状态机与解析器契约请参阅 [`DESIGN.md`](DESIGN.md)。
+完整的架构规范、状态机与解析器契约请参阅 [`DESIGN.zh-CN.md`](DESIGN.zh-CN.md)（[英文原版](DESIGN.md)）。
 
 ---
 
@@ -188,7 +188,7 @@ python -m unittest discover -s tests
 直接调用 **`ksks-ask`**（例如对 Agent 说：*“用 `ksks-ask` 看看当前研究进度，告诉我下一步该用哪个技能”*，或者 *“用 `ksks-ask` 解释一下 `ksks-refine` 和 `ksks-revise` 的区别”*）。它会以严格只读模式检查工作区状态，为你推荐最匹配的下一步技能并生成可直接复制的提示词。
 
 **为什么仓库名叫 `kasukasu-research`？**
-官方解释是 `ksks` 作为四字母命名空间前缀足够简短，在 Codex、OMP 和 Antigravity 的启动目录里既醒目又省 Token。至于私底下的解释——如果台场某位印象色是浅黄色的同好会（自称）部长问起来，请务必一口咬定 `ksks` 是 *Kasumin* 的缩写；当然，就算是再充满「心动（Tokimeki）」的可爱点子，上了 `ksks-review` 也一样得老老实实过数学推导和文献核验，没得走后门。
+作者夹带的私货罢了（
 
 ---
 

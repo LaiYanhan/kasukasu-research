@@ -1,5 +1,7 @@
 # KasuKasu Research (`kasukasu-research`) — Full Technical Specification
 
+**[English](DESIGN.md) | [简体中文](DESIGN.zh-CN.md)**
+
 - **Version**: v1.0-Final
 - **Skill Prefix**: `ksks-*` (8 standalone skills)
 - **Target Platforms**: OpenAI Codex (IDE Extension & CLI), OMP / Oh My Pi (CLI), Google Antigravity CLI (`agy`)

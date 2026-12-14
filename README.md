@@ -188,7 +188,7 @@ See [`DESIGN.md`](DESIGN.md) for the full technical specification.
 Invoke **`ksks-ask`** (e.g., *"Use `ksks-ask` to check my current research progress and tell me what to run next"*). It inspects `research/` and `experiments/` in strictly read-only mode, explains how the stages fit together, and hands you a ready-to-use prompt for the next step.
 
 **Why is the repository named `kasukasu-research`?**
-Officially, `ksks` is a compact 4-letter namespace prefix that stays concise in skill catalogs across Codex, OMP, and Antigravity. Unofficially, if a certain pastel-yellow club president in Odaiba asks, `ksks` definitely stands for *Kasumin* — and yes, even the cutest research idea full of *Tokimeki* still has to survive `ksks-review` without fabricating citations.
+Just the author's personal agenda (
 
 ---
 
