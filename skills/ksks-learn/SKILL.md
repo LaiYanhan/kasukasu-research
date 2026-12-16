@@ -65,51 +65,47 @@ Silently check `research/learning/index.md` and `research/knowledge/index.md` (i
 
 ---
 
-## Human-First Deductive Note Craft (CRITICAL — Follow This Style, Not Form Templates!)
+## Adaptive Human-First Note Craft (CRITICAL — Match Structure to Subject Type!)
 
-**FORBID cookie-cutter meta-headings** like *"## 1. 先用大白话讲明白 / ## 2. 核心原理 / ## 3. 容易踩的坑 / ## 4. 对课题的启发"*! Real human notes follow the **natural causal & mathematical storyline of the topic**, placing short topic headings **only** when switching sub-topics:
+Write notes for genuine human reading comfort (Obsidian / VS Code). **FORBID fixed boilerplate meta-headings** across every note (*"## 1. 大白话直觉 / ## 2. 核心原理 / ## 3. 容易踩的坑"*), and **do NOT force a single rigid pattern onto different types of subjects**:
 
-1. **Open With the Pain Point & Evolution Chain (`↓`)**: Show *why* older/simpler ideas break and *therefore* what this method does (use `↓` chains for method evolution, and a compact ASCII block diagram when showing how modules/processes interact).
-2. **Define Every Formula Symbol + Add Inline Margin Callouts (`> 注：...`)**: Immediately define each variable (`o_t`, `a_t`, etc.) below an equation, and place natural `> 注：...` margin notes right under key equations to expose **hidden assumptions** (e.g. unweighted time assumption), **plain intuition**, or **why a correction term exists** (e.g. 10% label-smoothing against human click errors).
-3. **End Mechanisms Honestly With `"但是，在实现/实际过程中会遇到以下问题："`**: List numbered concrete failure modes (`1. ... 2. ...`), calling out fundamental limits vs. engineering fixes, plus a natural trailing hook (*"后续需要继续探讨：……"*) when open questions remain.
+### 1. Universal Micro-Habits (Apply Across All Notes)
+- **Sparse, Content-Named Subheadings**: Place short topic headings only where the sub-topic naturally shifts — never force multi-header templates onto short topics.
+- **Motivate Before Equations**: Precede every equation, definition, or step with 1–2 plain sentences stating *why* that step or term is introduced.
+- **Immediate Symbol Definitions + Inline Callouts (`> 注：...`)**: Define every variable right below its equation, and add concise `> 注：...` notes right beside subtle formulas to unpack plain intuition, hidden assumptions, or why a regularization/correction term exists.
+- **Strict Evidence Boundary (Never Fabricate Flaws!)**: Record a flaw as fact *only* when mathematically proven or empirically established. For foundational concepts or brand-new frontier papers without proven weaknesses, **never invent speculative flaws just to fill an ending** — record only verified scope assumptions or clearly mark open questions as unverified.
 
-### Gold-Standard Note Snippet (`research/knowledge/concepts/K-001-*.md` or `research/literature/notes/Pxxx-*.md`)
+### 2. Choose the Natural Flow Matching What Is Being Studied
+- **Type A — Foundational Concept / Mathematical Tool / Standalone Module**:
+  - What object, relationship, or transformation it defines (inputs, outputs, and plain intuition) -> formal definition and step-by-step calculation/derivation (with symbol definitions and `> 注：` callouts) -> key properties, prerequisites, or common points of confusion *(include only what genuinely applies; stop cleanly when done)*.
+- **Type B — Standalone Paper (Including Latest Frontier Papers)**:
+  - Specific problem setup and entry angle (why the paper frames the task this way, without forcing an artificial multi-generation timeline) -> core method walkthrough & key equations (with a compact ASCII dataflow diagram when multiple modules interact) -> what the paper's experiments actually establish, the assumptions/setting it relies on, and any open unverified questions regarding other regimes *(never fabricate unverified criticisms)*.
+- **Type C — Multi-Paper Lineage / Method Evolution** *(use ONLY when studying a sequence of works with an explicit historical progression)*:
+  - Prior bottleneck `↓` subsequent modification chain -> concrete mechanism changes at each step -> which prior bottlenecks were resolved and what open problems remain.
+
+### Minimal File Schemas (Domain-Neutral Placeholders)
+
+#### `research/knowledge/concepts/K-NNN-<short-slug>.md` & `research/literature/notes/Pxxx-<short-slug>.md`
 ```markdown
 ---
-id: K-001
-title: 从偏好强化学习（RLHF）到 PEBBLE
-tags: [rlhf, preference-learning, exploration]
-sources: ["P001", "P002"]
+id: <K-NNN or Pxxx>
+title: <Note Title>
+tags: [<tag1>, <tag2>]
+sources: ["<Pxxx>"]
 updated: YYYY-MM-DD
 ---
 
-# 从偏好强化学习（RLHF）到 PEBBLE
+# <Note Title>
 
-传统 RL：人工设计的 Reward 容易被钻空子（例如机器人为了不摔倒选择永远躺着）
-  ↓
-模仿学习：人类很难直接演示非人形态机器人
-  ↓
-RLHF：不让人类每步打分，只对两段短视频做“二选一”偏好对比，拟合奖励模型 $\hat{r}_\psi$，再由策略 $\pi_\theta$ 与环境自行交互。
-
-## Bradley-Terry 偏好模型
-
-轨迹片段 $\sigma = ((o_0, a_0), \dots, (o_{k-1}, a_{k-1})) \in (\mathcal{O} \times \mathcal{A})^k$，其中 $o_t$ 为 $t$ 步环境观测，$a_t$ 为连续动作。假设人类心中对片段有隐式总回报 $R(\sigma) = \sum_{t=0}^{k-1} \hat{r}_\psi(o_t, a_t)$，选 $\sigma^1 \succ \sigma^2$ 的概率服从玻尔兹曼分布：
-$$\hat{P}[\sigma^1 \succ \sigma^2] = \frac{e^{R(\sigma^1)}}{e^{R(\sigma^1)} + e^{R(\sigma^2)}} = \text{sigmoid}\!\left(\sum_{t=0}^{k-1}\hat{r}_\psi(o_t^1, a_t^1) - \sum_{t=0}^{k-1}\hat{r}_\psi(o_t^2, a_t^2)\right)$$
-> 注：这里有**时间无偏假定**（没有乘折扣因子 $\gamma$）——人类看 1~2 秒短视频片段时，并不会觉得 0.2 秒前的事比 0.2 秒后的更重要。
-
-真实人类可能手滑或乱猜，直接算交叉熵会因极端样本产生巨大梯度导致崩溃，因此假设人类有 $\varepsilon = 0.1$（10% 概率乱猜）加入均匀修正项：
-$$\tilde{P}[\sigma^1 \succ \sigma^2] = (1 - \varepsilon)\hat{P}[\sigma^1 \succ \sigma^2] + \varepsilon \cdot 0.5$$
-
-但是，在实现过程中会遇到以下问题：
-1. **分布偏移与奖励幻觉**：策略走出从未见过的轨迹时，$\hat{r}_\psi$ 可能胡乱给极高分，导致策略卡在局部怪异动作。
-2. **长程任务不可靠**：1.5 秒片段只能看清短视行为，遇到“去厨房拿苹果再放进冰箱”很难传递全局目标一致性（注意：就算有一个全知全能的标注者，只看局部短片段也绕不开这个问题，后续需要继续探讨层次化目标信号）。
+<Adaptive human-readable prose following Type A, Type B, or Type C above>
 ```
 
-### `research/knowledge/index.md`
+#### `research/knowledge/index.md`
 ```markdown
 # Knowledge Library
 
 | ID | Kind | Title | Core Summary | Related Sources | File |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `K-001` | `Concept` | 从偏好强化学习（RLHF）到 PEBBLE | 从奖励作弊演进到二选一 Bradley-Terry 偏好模型，结合状态熵预探索解决冷启动垃圾轨迹 | `P001`, `P002` | `research/knowledge/concepts/K-001-rlhf-pebble.md` |
+| `K-001` | `Concept` | <Concept Title> | <One-line summary> | `<Pxxx or ->` | `research/knowledge/concepts/K-001-<slug>.md` |
+| `P001` | `Paper` | <Paper Short Title> | <One-line summary> | `P001` | `research/literature/notes/P001-<slug>.md` |
 ```

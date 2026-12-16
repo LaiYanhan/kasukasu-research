@@ -68,29 +68,29 @@ Each top-level bullet under `#### Candidates` MUST follow `- **<Candidate Name>*
 Every node MUST begin with `### M-<id> <Node Title>` and preserve these exact ASCII field labels and `####` subsection headings:
 
 ```markdown
-### M-2.1 Temporal Trajectory Encoder
+### M-2.1 <Module Title>
 - **Layer**: L2
 - **Status**: Confirmed
-- **Selected**: GRU
-- **Goal**: Encode variable-length state-action prefixes into a fixed-dimensional latent representation `z_t`.
+- **Selected**: <Exact Selected Candidate Name>
+- **Goal**: <One-sentence objective>
 
 #### Candidates
-- **GRU** [Selected]
-  - Pros: Parameter-efficient recurrent inductive bias; stable optimization on medium-sized offline datasets.
-  - Risks: Potential gradient decay over sequences exceeding 200 steps.
-  - Evidence: P003 (`Verified-FullText`), P008 (`Verified-Abstract`)
-  - Rationale: Matches sample-size constraint while satisfying streaming state updates required by `M-2.2`.
-- **Causal Transformer** [Candidate]
-  - Pros: Parallel context aggregation and long-horizon credit assignment.
-  - Risks: Overfits under <50k trajectories without heavy dropout/warmup tuning.
-  - Activation Condition: Activate if `exp-001` diagnostics show representation collapse on trajectories longer than 150 steps.
-- **Temporal CNN** [Rejected]
-  - Rejection Condition: Fixed receptive field conflicts with irregular variable-step sampling intervals defined in `research-goal.md`.
+- **<Exact Selected Candidate Name>** [Selected]
+  - Pros: <...>
+  - Risks: <...>
+  - Evidence: P001 (`Verified-FullText`)
+  - Rationale: <...>
+- **<Backup Candidate Name>** [Candidate]
+  - Pros: <...>
+  - Risks: <...>
+  - Activation Condition: <Concrete condition to switch to this backup>
+- **<Ruled-Out Candidate Name>** [Rejected]
+  - Rejection Condition: <Exact reason or constraint violation>
 
 #### Decision Boundaries
-- **Responsibility**: Map prefix `(s_1, a_1, ..., s_t, a_t)` to latent vector `z_t in R^d`.
-- **Method Boundary**: Locks recurrent gating family; hidden dimension `d` and layer count belong to `L4`.
-- **Dependency Boundary**: Output shape and normalization contract consumed directly by `M-2.2`.
+- **Responsibility**: <Input-to-output contract>
+- **Method Boundary**: <What this choice locks vs. leaves to child/L4 settings>
+- **Dependency Boundary**: <Interface contract with connected M-* nodes>
 
 #### Deferred Experimental Criteria
 - N/A
@@ -117,7 +117,7 @@ Parser invariants for `#### Cross-Dependencies`:
 
 | ID | Rejected Idea / Mechanism | Failure / Rejection Condition | Re-open Trigger | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| D-001 | End-to-end discrete rule selection inside policy gradient | Non-differentiable branching caused high-variance zero-signal updates on small offline batches | Reconsider only if dataset scales >10x or a low-variance control variate is proven | `review-001` / `R-002` |
+| D-001 | <Rejected Mechanism> | <Exact Failure or Rejection Condition> | <Concrete Condition to Reconsider> | `review-001` / `R-002` |
 ```
 
 If no global dead-ends exist yet (e.g., initial `v0.1` design), keep the heading and table header intact (or a placeholder row noting none recorded yet) so downstream skills know where to append `D-001`, `D-002`, etc.

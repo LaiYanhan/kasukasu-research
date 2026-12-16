@@ -47,8 +47,8 @@ Inspect `research/` silently on startup and follow the mode matching the user's 
    - Check `research/knowledge/index.md`:
      - Single-paper deep note -> write or enrich `research/literature/notes/Pxxx-<short-slug>.md`.
      - Cross-paper mechanism, theoretical concept, or method comparison -> write or enrich `research/knowledge/concepts/K-NNN-<short-slug>.md` (monotonic `K-001`, `K-002`, ...).
-3. **Write in the Deductive Human Notebook Style (See Below)**:
-   - Follow the natural causal derivation of the topic (pain point & evolution chain `↓` -> motivation -> exact equation with symbol definitions and inline `> 注：` assumption/intuition notes -> *"但是，在实现/实际过程中会遇到以下问题："* concrete failure modes). **Never** use rigid 4-part form headings!
+3. **Write Using Adaptive Human-First Note Logic (See Below)**:
+   - Match the note's structure to the actual subject type (foundational concept vs. standalone/frontier paper vs. multi-paper evolution) without forcing rigid boilerplate headings, artificial evolution chains, or fabricated flaws.
    - Update `research/knowledge/index.md` and `research/status.md` silently, and summarize what was archived (inviting the user to adjust any emphasis or explore how it affects the main project via Mode B).
 
 ---
@@ -70,31 +70,32 @@ Inspect `research/` silently on startup and follow the mode matching the user's 
 
 ---
 
-## Deductive Note Style & File Formats
+## Adaptive Note Logic & File Formats (Domain-Neutral Placeholders)
 
-### 1. Human-First Note Style (`research/knowledge/concepts/K-NNN-*.md` & `research/literature/notes/Pxxx-*.md`)
-**FORBID rigid template headings** (*"1. Core Intuition / 2. Mechanism / 3. Pitfalls"*). Use short topic headings only when the subject shifts, following:
-- **Pain point & evolution chain (`↓`)** (+ compact ASCII block flow diagram when multiple modules/processes interact): why simpler approaches fail -> therefore how this approach is structured;
-- **Equations + immediate symbol definitions + inline `> 注：` margin notes**: explain what the expression means, what hidden assumption sits behind it, and why any correction/regularization term is needed;
-- **Natural `"但是，在实现/实际过程中会遇到以下问题："` transition**: numbered failure cases (`1. ... 2. ...`), separating fundamental limits from engineering tweaks, plus open hooks (*"后续需要继续探讨：……"*).
+### 1. Adaptive Human-First Note Logic (`research/knowledge/concepts/K-NNN-*.md` & `research/literature/notes/Pxxx-*.md`)
+**FORBID rigid boilerplate headings** (*"1. Core Intuition / 2. Mechanism / 3. Pitfalls"*), and **never force one pattern across different types of material**:
+- **Universal Micro-Habits**:
+  - Use sparse, content-named subheadings only where the sub-topic shifts.
+  - Precede every equation or step with 1–2 plain sentences explaining *why* it is introduced.
+  - Define every symbol immediately below its equation, and use brief `> 注：...` inline callouts to unpack plain intuition, hidden assumptions, or why a specific term exists.
+  - **Strict Evidence Honesty**: Never fabricate or speculate weaknesses for frontier papers or foundational concepts just to fill a section; separate proven limitations from stated scope assumptions and unverified open questions.
+- **Match Narrative Flow to Subject Type**:
+  - **Foundational Concept / Mathematical Tool / Standalone Module**: What object or transformation it defines (inputs, outputs, plain intuition) -> formal definition & step-by-step computation -> key properties, prerequisites, or common points of confusion *(only when applicable)*.
+  - **Standalone / Frontier Paper**: Specific problem setup and entry angle -> core architecture & mathematical walkthrough (with a compact ASCII dataflow diagram if multiple modules interact) -> what the experiments actually establish, stated assumptions/boundaries, and open unverified questions for other regimes.
+  - **Multi-Paper Lineage / Evolution** *(only when an explicit historical progression exists)*: Prior bottleneck `↓` subsequent modification chain -> key mechanism differences -> resolved bottlenecks vs. remaining open problems.
 
 ```markdown
 ---
-id: P011
-title: FAST 频域动作序列压缩（DCT + BPE）
-tags: [vla, action-tokenization, compression]
-sources: ["P011"]
+id: <K-NNN or Pxxx>
+title: <Note Title>
+tags: [<tag1>, <tag2>]
+sources: ["<Pxxx>"]
 updated: YYYY-MM-DD
 ---
 
-# FAST：基于 DCT 与 BPE 的高频动作序列压缩
+# <Note Title>
 
-逐维 256-bin 离散分词（RT-2 / OpenVLA）：高频控制（如 50Hz）下相邻时间步动作高度平滑冗余，自回归序列过长且容易退化成“直接复制上一步动作”。
-  ↓
-因此在离散化前先做时域 -> 频域变换：
-Step 1 对连续动作块做离散余弦变换（DCT）提取低频主分量
-Step 2 量化系数并用 BPE 将常见多维频域模式合并成单个词表 Token
-...
+<Adaptive human-readable prose matching the subject type above>
 ```
 
 ### 2. `research/knowledge/index.md`
@@ -103,18 +104,18 @@ Step 2 量化系数并用 BPE 将常见多维频域模式合并成单个词表 T
 
 | ID | Kind | Title | Core Summary | Related Sources | File |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `K-001` | `Concept` | 从偏好强化学习（RLHF）到 PEBBLE | 从奖励作弊演进到 Bradley-Terry 偏好模型，结合状态熵预探索解决冷启动垃圾轨迹 | `P001`, `P002` | `research/knowledge/concepts/K-001-rlhf-pebble.md` |
-| `P011` | `Paper` | FAST 频域动作序列压缩 | 用 DCT+BPE 压缩高频连续动作块，解决自回归步长冗余但未建立层次任务语法 | `P011` | `research/literature/notes/P011-fast.md` |
+| `K-001` | `Concept` | <Concept Title> | <One-line summary> | `<Pxxx or ->` | `research/knowledge/concepts/K-001-<slug>.md` |
+| `P001` | `Paper` | <Paper Short Title> | <One-line summary> | `P001` | `research/literature/notes/P001-<slug>.md` |
 ```
 
 ### 3. `research/knowledge/insights.md`
 ```markdown
 # Research Takeaways from Study
 
-## I-001: <用平实的一句话概括这条启发或修正点>
+## I-001: <One-line plain-language takeaway title>
 - **Status**: Open
-- **From Notes**: `K-001`, `P011`
-- **Relevant To**: <针对课题目标哪个待定问题 / 哪个模块 / 实验对比设置>
-- **Takeaway**: <用大白话讲清：从笔记里得出了什么具体结论、为什么这么判断、回主线后建议怎么调整>
+- **From Notes**: `<K-NNN>`, `<Pxxx>`
+- **Relevant To**: <Target open question, module, or baseline setting>
+- **Takeaway**: <Plain-language explanation of what the notes imply and what adjustment to consider>
 ```
 Allowed `Status` values: `Open` | `Applied` | `Dismissed`.

@@ -68,7 +68,7 @@ Update `research/learning/index.md` (`Status: Open`) and silently refresh `resea
 
 | ID | Type | Title | Related Papers | Linked Notes | Status | File |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `L-001` | `Concept` | 条件概率文法与视觉闭环解码分工 | `P002`, `P013` | `-` | `Open` | `research/learning/items/L-001-contextual-pcfg.md` |
+| `L-001` | `Concept` | <Topic or Paper Title> | `<Pxxx or ->` | `<K-NNN / Pxxx or ->` | `Open` | `research/learning/items/L-001-<slug>.md` |
 ```
 - `Type`: `Concept` | `Paper`
 - `Status`: `Open` | `In-Progress` | `Closed`
@@ -81,7 +81,7 @@ type: Concept | Paper
 status: Open
 created_at: YYYY-MM-DD
 closed_at: ""
-linked_papers: ["P002", "P013"]
+linked_papers: []
 linked_notes: []
 ---
 
