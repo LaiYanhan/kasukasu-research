@@ -2,8 +2,8 @@
 
 **[English](DESIGN.md) | [简体中文](DESIGN.zh-CN.md)**
 
-- **版本**：v1.2
-- **技能前缀**：`ksks-*`（共 11 个独立技能：`ksks-ask` + 2 个学习支线技能 + 8 个阶段技能）
+- **版本**：v1.3
+- **技能前缀**：`ksks-*`（共 12 个独立技能：`ksks-ask` + 3 个学习与知识库技能 + 8 个阶段技能）
 - **目标平台**：OpenAI Codex（IDE 插件与 CLI）、OMP / Oh My Pi（CLI）、Google Antigravity CLI（`agy`），以及任何兼容 `agentskills.io` / `npx skills` 的 Agent（Claude Code、Cursor 等）
 - **目标操作系统**：Windows 与 Linux（跨平台同步科研工作流）
 - **安装方式**：`npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y`（一键 CLI 安装）与 `python scripts/install.py`（零 Node 依赖的 Python 3.9+ 纯标准库安装器）
@@ -27,7 +27,8 @@
 
 ```text
 [导航顾问]      (?) ksks-ask         只读工作流向导与实时进度指引（随时可调用）
-[学习支线]      (L) ksks-mark  ──▶   ksks-learn   (对话途中记疑点入队 -> 新会话小霞霞特训讲透并关闭)
+[学习与知识库]  (L) ksks-mark  ──▶  ksks-learn  ──▶  ksks-digest  ──▶  (将研究启发反哺回 A–H 主线)
+                 对话记疑点         小霞霞陪学+边学边记   直接归档笔记 & 串联复盘
 
 [准备阶段]      (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
                  目标定界与文献摸底     方法主干框架          模块与算法细节
@@ -112,17 +113,20 @@ kasukasu-research/
 │       ├── ksks_exp_snapshot.py         # 分配 exp-NNN、快照方法树、记录 Git 与元数据
 │       └── ksks_method_diff.py          # 节点级方法树 Diff + 多变量混杂检测器
 ├── scripts/                             # 仓库构建、校验与跨平台全局安装器
-│   ├── sync_shared.py                   # 将 shared/ 文件同步分发至全部 11 个技能目录
+│   ├── sync_shared.py                   # 将 shared/ 文件同步分发至全部 12 个技能目录
 │   ├── validate_skills.py               # 严格的静态规范与跨 Agent 安全性校验器
 │   └── install.py                       # 跨平台安装器 + --uninstall + --doctor
-├── skills/                              # 11 个自包含、可分发的技能目录
+├── skills/                              # 12 个自包含、可分发的技能目录
 │   ├── ksks-ask/                        # 只读工作流顾问与实时进度路由
 │   │   ├── SKILL.md
 │   │   └── references/research-protocol.md
-│   ├── ksks-mark/                       # 对话中途疑点与论文标记入队（research/learning/）
+│   ├── ksks-mark/                       # 对话中途疑点与论文标记（research/learning/）
 │   │   ├── SKILL.md
 │   │   └── references/{research-protocol.md, artifact-schemas.md}
-│   ├── ksks-learn/                      # 新会话小霞霞概念/论文深度学习与结案关闭
+│   ├── ksks-learn/                      # 新会话小霞霞陪学与实时推演流笔记构建
+│   │   ├── SKILL.md
+│   │   └── references/{research-protocol.md, artifact-schemas.md}
+│   ├── ksks-digest/                     # 免上课直接归档笔记与多篇笔记串联反哺主线
 │   │   ├── SKILL.md
 │   │   └── references/{research-protocol.md, artifact-schemas.md}
 │   ├── ksks-explore/                    # 目标定界 + 模型 A <-> 模型 B discussion.md 循环
@@ -178,9 +182,13 @@ kasukasu-research/
 │   │   └── archive/                     # 【冷】已结案的历史审查轮次（默认不读取）
 │   │       └── review-001.md
 │   ├── experiment-plan.md               # 核心假设、基线、算力环境与「节点-代码映射表」
+│   ├── knowledge/
+│   │   ├── index.md                     # 个人学术资产总目录（汇总概念笔记 K-NNN 与论文精读 Pxxx）
+│   │   ├── concepts/                    # 因果推演流人类风格概念/机制笔记（K-001-*.md）
+│   │   └── insights.md                  # 由 ksks-digest 串联提炼的平实课题启发（Open / Applied）
 │   ├── learning/
-│   │   ├── index.md                     # 【热】学习队列总台账（Open / In-Progress / Closed）
-│   │   └── items/                       # 单条目 L-001-*.md 学习单（已关闭条目保持冷隔离）
+│   │   ├── index.md                     # 【热】学习待办队列（Open / In-Progress / Closed）
+│   │   └── items/                       # 单条目 L-001-*.md 待学单（已关闭条目保持冷隔离）
 │   └── literature/
 │       ├── index.md                     # 带核验等级标签的结构化文献索引
 │       ├── notes/                       # 仅存放关键论文的深度精读笔记（P001-*.md）
@@ -221,11 +229,11 @@ kasukasu-research/
 
 ## 5. 共享治理协议（`shared/references/research-protocol.md`）
 
-全部 11 个技能强制执行 **11 条硬性不变量**：
+全部 12 个技能强制执行 **11 条硬性不变量**：
 1. **研究者决策主权**：未经用户显式确认，绝不锁定主选设计、绝不推进阶段、绝不更改核心框架选择。
 2. **严格的基于角色写入隔离（RBAC）**：
    - `ksks-ask` 对整个工作区 100% 只读。
-   - `ksks-mark` 与 `ksks-learn` 仅读写 `research/learning/*`（及 `literature/*`、`status.md`），对 `research-goal.md`、`method-tree.md`、`review.md`、`experiments/*` 与业务代码严格只读。
+   - `ksks-mark`、`ksks-learn` 与 `ksks-digest` 仅读写 `research/learning/*`、`research/knowledge/*`、`research/literature/*` 与 `research/status.md`，对 `research-goal.md`、`method-tree.md`、`review.md`、`experiments/*` 与业务代码严格只读；主线技能启动时自动查阅 `knowledge/index.md` 与 `insights.md`（`Open` 项）。
    - `ksks-explore` 在主模式下写入 `research-goal.md`（`Draft`/`Confirmed`），在担任第二意见批评者时**仅**写入 `discussion.md`（`Open`）。
    - `ksks-review` 对 `method-tree.md` 与代码库严格只读（仅写入 `review.md` + `status.md`）。
    - `ksks-exp-init` 与 `ksks-exp-revise` 绝不修改 `method-tree.md`。
@@ -242,11 +250,12 @@ kasukasu-research/
 
 ---
 
-## 6. 11 个 `ksks-*` 技能概览
+## 6. 12 个 `ksks-*` 技能概览
 
-0. **`ksks-ask`（导航顾问与路由）**：严格只读。直接且按问题体量作答，不套用僵化的多段模板或对用户进行 RBAC 说教；检查实时工作区状态（包括处于 `Open` 状态的 `discussion.md`、`review.md` 或 `learning/index.md` 待学项）以推荐下一个技能。
-- **`ksks-mark`（对话中途疑点标记入队）**：在主线对话途中捕获陌生的专业概念、公式推导或参考文献，携带课题上下文与拆解好的 2–4 个子问题写入 `research/learning/`（`L-NNN`），并给出 1–2 句高层直觉垫底后立即交还主线焦点。
-- **`ksks-learn`（新会话小霞霞深度学习与结案）**：在独立会话中由内置「中须霞（小霞霞）」导师人设带领攻克队列中或直接指定的 `L-NNN` 概念/论文——从通俗类比深入回归专业数学与机制本质，拒绝过度夸赞、双向推敲并主动索要缺失证据，确认掌握后提炼结论并将问题置为 `Closed`（关键论文同步沉淀至 `literature/notes/`）。
+0. **`ksks-ask`（导航顾问与路由）**：严格只读。用平实直白的语言按问题体量作答；检查实时工作区状态（包括处于 `Open` 状态的 `discussion.md`、`review.md`、`learning/index.md` 与 `knowledge/insights.md`）以推荐下一个技能。
+- **`ksks-mark`（对话中途疑点记录）**：在主线对话途中捕获陌生的专业概念、公式或参考文献，写入 `research/learning/`（`L-NNN`），并用 1–2 句大白话垫底后立即把焦点交还主线。
+- **`ksks-learn`（新会话小霞霞陪学与推演流笔记构建）**：在独立会话中由「中须霞（小霞霞）」导师人设带领攻克 `L-NNN` 或指定论文/概念——边学边将打通的内容实时写入人类友好、无八股模板标题的「因果推演流」笔记（`research/knowledge/concepts/K-NNN-*.md` 与 `research/literature/notes/Pxxx-*.md`），掌握后将 `L-NNN` 置为 `Closed`。
+- **`ksks-digest`（免上课直接归档与知识反哺复盘）**：将自读论文或讨论直接整理为推演流知识库笔记，或将多篇已学笔记串联对照主线课题，提炼出平实的研究启发写入 `research/knowledge/insights.md` 供主线技能自动吸收。
 1. **`ksks-explore`（目标探索与跨模型辩论）**：
    - *模式 A（主线探索）*：核验种子论文，每轮提一个定界问题，尽早保存实时 `Draft` 版 `research-goal.md`，经用户批准后标记为 `Confirmed`。
    - *模式 B（第二意见质疑与辩论）*：读取 `research-goal.md` 但不修改它，与用户交互式辩论，并持续更新 `research/discussion.md`（`Clarified & Defended` / `Contested` / `Open Hard Questions`）。
@@ -266,17 +275,17 @@ kasukasu-research/
 ### 7.1 运行时与仓库脚本
 - **内置辅助脚本（`shared/scripts/`）**：`ksks_tree_lint.py`、`ksks_review_rotate.py`、`ksks_exp_snapshot.py`、`ksks_method_diff.py`。
 - **仓库构建与安装脚本（`scripts/`）**：
-  - `sync_shared.py [--check]`: 将 32 个共享参考文档/脚本目标同步至全部 11 个技能目录。
-  - `validate_skills.py`：校验 11 个扁平技能、封闭 Frontmatter、零嵌套 `SKILL.md`、零 `../` 引用、本地引用齐全、`<= 400` 行、UTF-8 LF、`py_compile`、零同步漂移及零厂商锁定。
+  - `sync_shared.py [--check]`: 将 34 个共享参考文档/脚本目标同步至全部 12 个技能目录。
+  - `validate_skills.py`：校验 12 个扁平技能、封闭 Frontmatter、零嵌套 `SKILL.md`、零 `../` 引用、本地引用齐全、`<= 400` 行、UTF-8 LF、`py_compile`、零同步漂移及零厂商锁定。
   - `install.py [--target all|codex|omp|antigravity|project] [--mode copy|symlink] [--uninstall] [--doctor]`：跨平台安装器与诊断工具（可检测 OMP `enableAgentsUser` 重复加载与 Antigravity 跨隐藏目录软链接）。
 
 ### 7.2 验收检查清单
 
 | 测试 ID | 验证场景 | 通过标准 |
 | :--- | :--- | :--- |
-| **A1 静态规范** | `python scripts/validate_skills.py` | 退出码 `0`；11 个有效 `ksks-*` 技能；0 个嵌套 `SKILL.md`；0 个 `../` 引用；0 同步漂移；全员 UTF-8 LF |
+| **A1 静态规范** | `python scripts/validate_skills.py` | 退出码 `0`；12 个有效 `ksks-*` 技能；0 个嵌套 `SKILL.md`；0 个 `../` 引用；0 同步漂移；全员 UTF-8 LF |
 | **A2 单元测试** | `python -m unittest discover -s tests` | lint、review 轮转、snapshot、diff、校验器、安装器与软链接诊断测试全部通过 |
-| **A3 一键 CLI** | `npx skills@latest add . -p --skill '*' --copy -y` | 干净地发现并复制全部 11 个自包含 `ksks-*` 技能 |
+| **A3 一键 CLI** | `npx skills@latest add . -p --skill '*' --copy -y` | 干净地发现并复制全部 12 个自包含 `ksks-*` 技能 |
 | **A4 零报错启动** | 在空目录中调用 `ksks-design` 或 `ksks-explore` | 读取 `references/*` 零 `Permission denied`、零 `No such file or directory`，立即给出有效回复 |
 | **A5 跨模型探索** | 用模型 A 起草方向 -> 模型 B 质疑与辩护（`ksks-explore`）-> 切回模型 A | 模型 A 写入 `Draft` 版 `research-goal.md`；模型 B 在不触碰 `research-goal.md` 的前提下写入 `discussion.md`；模型 A 读取 `discussion.md`，跳过已解决要点，解决核心冲突，并将未决风险带入 `Open Questions` |
 | **A6 自然语气** | 在 `ksks-ask`、`ksks-explore`、`ksks-design` 中对话 | 使用自然学术语言；对话中零 `L0`–`L4` 术语；零嘈杂的 *"已索引 P001"* 流水账播报 |

@@ -17,7 +17,7 @@ Turn an approved method design (`research/method-tree.md`) into a fair experimen
 - **Do NOT read `references/*.md` on startup**: All canonical schemas for `experiment-plan.md`, `run-meta.yaml`, and `experiments/index.md` are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md), [`references/method-tree-schema.md`](references/method-tree-schema.md), and [`references/artifact-schemas.md`](references/artifact-schemas.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
 - Bundled snapshot script: [`scripts/ksks_exp_snapshot.py`](scripts/ksks_exp_snapshot.py).
 - **Zero-Error Workspace Discovery**: Check project root first, then inspect `research/` and `experiments/` only if they exist.
-- **Write Scope**: Write `research/experiment-plan.md`, project codebase, `experiments/exp-001/*`, `experiments/index.md`, and `research/status.md`. **Never modify `research/method-tree.md` or `research-goal.md`**, and never read `research/reviews/archive/*` unless asked.
+- **Write Scope**: Write `research/experiment-plan.md`, project codebase, `experiments/exp-001/*`, `experiments/index.md`, `research/knowledge/insights.md` (marking consumed `Open` baseline/fairness takeaways `Applied`), and `research/status.md`. **Never modify `research/method-tree.md` or `research-goal.md`**, and never read `research/reviews/archive/*` unless asked.
 
 ---
 
@@ -48,7 +48,7 @@ Turn an approved method design (`research/method-tree.md`) into a fair experimen
 ## Execution Workflow
 
 ### Step 1 — Baselines, Evaluation Setup & Compute Plan
-1. Inspect `research-goal.md`, `method-tree.md`, existing local code, and available GPU/CPU resources.
+1. Inspect `research-goal.md`, `method-tree.md`, `knowledge/index.md` & `knowledge/insights.md` (if present — incorporating any `Open` baseline/training-fairness takeaways and consulting relevant `Pxxx`/`K-NNN` notes before finalizing baselines, then marking consumed takeaways `Applied`), existing local code, and available GPU/CPU resources.
 2. Verify reproducible baseline sources and evaluation protocols (2–3 focused searches max if external verification is needed).
 3. Draft Sections 1–4 of `research/experiment-plan.md` (schema below) and present the proposed baselines, fairness controls, metrics, and compute budget cleanly.
 4. **Wait for explicit user confirmation** on the experiment plan before implementing the codebase.

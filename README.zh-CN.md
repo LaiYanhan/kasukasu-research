@@ -2,8 +2,8 @@
 
 **[English](README.md) | [简体中文](README.zh-CN.md)**
 
-![Version](https://img.shields.io/badge/version-v1.2-FDD35C?style=flat-square&labelColor=2B2B2B)
-![Skills](https://img.shields.io/badge/skills-11_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
+![Version](https://img.shields.io/badge/version-v1.3-FDD35C?style=flat-square&labelColor=2B2B2B)
+![Skills](https://img.shields.io/badge/skills-12_standalone_(ksks--*)-FFE082?style=flat-square&labelColor=2B2B2B)
 ![Install](https://img.shields.io/badge/npx-skills%40latest_add-90CAF9?style=flat-square&labelColor=2B2B2B)
 ![Python](https://img.shields.io/badge/python-3.9%2B_(纯标准库)-A5D6A7?style=flat-square&labelColor=2B2B2B)
 ![License](https://img.shields.io/badge/license-MIT-E0E0E0?style=flat-square&labelColor=2B2B2B)
@@ -14,7 +14,7 @@
   <img src="assets/ksks01.jpeg" alt="KasuKasu Research — 把零散灵感整理为结构化研究" width="240" />
 </p>
 
-一套面向计算机与人工智能（CS / AI）科研工作流的跨平台、人机协同 Agent Skills 工具集（共 11 个独立 `ksks-*` 技能），覆盖从早期问题定界、文献扎根的方法论设计、对抗式理论审计、忠实代码落地、受控实验分诊、支线概念/论文深度学习（`ksks-mark` 与 `ksks-learn`），到实时工作流导航咨询（`ksks-ask`）的完整闭环。
+一套面向计算机与人工智能（CS / AI）科研工作流的跨平台、人机协同 Agent Skills 工具集（共 12 个独立 `ksks-*` 技能），覆盖从早期问题定界、文献扎根的方法论设计、对抗式理论审计、忠实代码落地、受控实验分诊、个人学术知识库沉淀与反哺复盘（`ksks-mark`、`ksks-learn`、`ksks-digest`），到实时工作流导航咨询（`ksks-ask`）的完整闭环。
 
 严格遵循 [Agent Skills 开放规范 (`agentskills.io`)](https://agentskills.io)，支持通过 `npx skills@latest add` 一键安装，并可在 **Windows** 与 **Linux** 下跨会话无缝切换，兼容 **OpenAI Codex**（IDE 插件与 CLI）、**OMP / Oh My Pi**（CLI）、**Google Antigravity CLI (`agy`)**、Claude Code、Cursor 等主流 Agent 环境。
 
@@ -23,13 +23,13 @@
 ## 核心设计原则
 
 - **研究者决策主权**：研究方向、创新点立意、技术取舍、阶段推进与停止标准全部由人类研究者掌控。Agent 绝不会在未经确认的情况下擅自拍板核心方案或暗中篡改整体方法框架。
-- **Solo 独立技能，纯文本共享状态**：就像住在同一间台场部室、各自却是独立 Solo 而非强制捆绑小队的同好会一样，11 个 `ksks-*` 技能完全自包含——没有总控编排技能、没有后台守护进程、也没有数据库锁死。所有状态均保存在仓库内的 UTF-8 LF 纯文本 Markdown 与 YAML 文件（`research/` 与 `experiments/`）中。
+- **Solo 独立技能，纯文本共享状态**：就像住在同一间台场部室、各自却是独立 Solo 而非强制捆绑小队的同好会一样，12 个 `ksks-*` 技能完全自包含——没有总控编排技能、没有后台守护进程、也没有数据库锁死。所有状态均保存在仓库内的 UTF-8 LF 纯文本 Markdown 与 YAML 文件（`research/` 与 `experiments/`）中。
 - **严格的文献防幻觉分级**：采用三层文献获取机制与四级核验标签（`Verified-FullText`、`Verified-Abstract`、`Verified-Metadata`、`Unverified-Memory`）。未经外部核实的记忆线索必须显式标注 `[UNVERIFIED]`，严禁单独作为主选方案或致命审查结论的依据。
 - **防遗忘且不膨胀上下文**：活跃理论审查仅保留单份热文件 `research/review.md`，已结案轮次自动轮转至冷归档 `research/reviews/archive/`（默认不读取）；被推翻的机制及具体失效条件会被蒸馏至 `research/method-tree.md` 底部的 `Dead-Ends & Rejected Decisions (Graveyard)`——相当于给失败路线准备了一个封存妥当的「黑历史小纸箱」，新开会话不用翻旧账也不会重踩同一个坑。
 
 ---
 
-## 工作流拓扑与 11 个 `ksks-*` 技能
+## 工作流拓扑与 12 个 `ksks-*` 技能
 
 <p align="center">
   <img src="assets/ksks02.jpeg" alt="培育结构化方法树 Method Tree" width="220" />
@@ -37,7 +37,7 @@
 
 ```text
 [导航顾问]      (?) ksks-ask         只读工作流问答与下一步建议（随时可调用）
-[学习支线]      (L) ksks-mark  ──▶   ksks-learn   (对话途中记疑点入队 -> 新会话小霞霞特训讲透并关闭)
+[学习与知识库]  (L) ksks-mark  ──▶  ksks-learn  ──▶  ksks-digest  ──▶  (将研究启发反哺回 A–H 主线)
 
 [准备阶段]      (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
                  目标定界与文献摸底     整体方法框架设计      具体模块与算法对比
@@ -61,8 +61,9 @@
 | 阶段 | 技能名称 | 核心职责 | 主要产出文件 |
 | :---: | :--- | :--- | :--- |
 | **?** | `ksks-ask` | 只读顾问：自然解答技能搭配用法（如跨 Agent 审核）、查看当前进度并建议下一步动作 | 无（只读） |
-| **L1** | `ksks-mark` | 对话中途疑点入队：记录陌生概念/公式/论文与课题上下文，附 1–2 句直觉垫底且不打断主线 | `research/learning/index.md`, `research/learning/items/L-NNN-*.md` |
-| **L2** | `ksks-learn` | 新会话小霞霞深度学习：从通俗类比回归专业本质，双向推敲核验掌握后关闭 `L-NNN` 问题 | `research/learning/*` (`Closed`), `research/literature/notes/*` |
+| **L1** | `ksks-mark` | 对话中途记疑点：记录待学概念/论文（`L-NNN`），用 1–2 句大白话垫底且不打断主线 | `research/learning/index.md`, `research/learning/items/L-NNN-*.md` |
+| **L2** | `ksks-learn` | 新会话小霞霞陪学：边学边写人类友好的因果推演流笔记，掌握后关闭 `L-NNN` | `research/knowledge/concepts/*`, `research/literature/notes/*`, `learning/*` |
+| **L3** | `ksks-digest` | 免上课直接归档笔记，或串联多篇笔记提炼平实课题启发并反哺主线研究 | `research/knowledge/index.md`, `research/knowledge/insights.md` |
 | **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的研究目标与问题边界（内置基于 `discussion.md` 的多模型方向交叉质疑与辩解衔接） | `research/research-goal.md`, `research/discussion.md`, `research/literature/index.md` |
 | **B** | `ksks-design` | 设计整体方法框架、模块职责划分与端到端训练/推理数据流 | `research/method-tree.md` (`v0.1`) |
 | **C** | `ksks-refine` | 围绕具体待定模块（结构、损失函数、采样策略等）做定向文献/代码对比与方案选型 | `research/method-tree.md`, `research/literature/*` |
@@ -81,7 +82,7 @@
 所有 `skills/ksks-*/` 目录均已预同步并保持完全自包含，可直接通过 [`skills`](https://skills.sh) CLI 从 GitHub 仓库或本地克隆目录一键安装：
 
 ```bash
-# 非交互一键全局安装全部 11 个 ksks-* 技能（推荐加上 --copy，避免跨目录软链接触发 agy 沙箱拦截或 Windows 权限问题）
+# 非交互一键全局安装全部 12 个 ksks-* 技能（推荐加上 --copy，避免跨目录软链接触发 agy 沙箱拦截或 Windows 权限问题）
 npx skills@latest add <owner>/kasukasu-research -g --skill '*' --copy -y
 
 # 交互式安装（将 <owner> 替换为你的 GitHub 用户名或组织名）
@@ -149,6 +150,10 @@ python scripts/install.py --target all --uninstall
 │   ├── review.md                  # 【热】当前唯一活跃轮次的理论审查报告
 │   ├── reviews/archive/           # 【冷】已结案的历史审查轮次（默认不读取）
 │   ├── experiment-plan.md         # 核心假设矩阵、基线说明、算力预算与「节点-代码映射表」
+│   ├── knowledge/
+│   │   ├── index.md               # 个人学术资产总目录（汇总概念笔记 K-NNN 与论文精读 Pxxx）
+│   │   ├── concepts/              # 因果推演流人类风格概念与机制笔记
+│   │   └── insights.md            # 多篇笔记串联复盘出的课题启发（主线技能自动读取）
 │   ├── learning/
 │   │   ├── index.md               # 学习队列总台账（Open / In-Progress / Closed）
 │   │   └── items/                 # 单条目 L-001-*.md 学习单与结案提炼结论

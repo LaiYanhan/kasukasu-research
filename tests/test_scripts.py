@@ -348,10 +348,11 @@ class TestValidatorAndInstaller(unittest.TestCase):
     def test_repository_validates_cleanly(self) -> None:
         ok, report = validate_skills.validate_repository(REPO_ROOT, check_sync=True)
         self.assertTrue(ok, msg=f"Repo validation failed: {report['errors']}")
-        self.assertEqual(report["skill_count"], 11)
+        self.assertEqual(report["skill_count"], 12)
         self.assertIn("ksks-ask", report["skills"])  # type: ignore[arg-type]
         self.assertIn("ksks-mark", report["skills"])  # type: ignore[arg-type]
         self.assertIn("ksks-learn", report["skills"])  # type: ignore[arg-type]
+        self.assertIn("ksks-digest", report["skills"])  # type: ignore[arg-type]
         self.assertEqual(len(report["errors"]), 0)  # type: ignore[arg-type]
 
     def test_validator_rejects_nested_skill_and_traversal(self) -> None:

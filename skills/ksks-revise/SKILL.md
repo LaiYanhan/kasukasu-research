@@ -17,7 +17,7 @@ Walk through unresolved critiques in `research/review.md` with the researcher, e
 - **Do NOT read `references/*.md` on startup**: All triage, negative-knowledge recording, and schema rules are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/method-tree-schema.md`](references/method-tree-schema.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
 - Bundled linter (run silently in Step 5 after updating `research/method-tree.md`): [`scripts/ksks_tree_lint.py`](scripts/ksks_tree_lint.py).
 - **Zero-Error Workspace Discovery**: Check project root and `research/` first before calling `read_file`.
-- **Write Scope**: After explicit user confirmation, update `research/method-tree.md` (including its bottom `Graveyard` table), `research/review.md` (`Status` and `Resolution Note` fields only — never rewrite the reviewer's original critique), `research/literature/index.md` (if new papers were verified), and `research/status.md`. Never edit `experiments/` or source code; never read `research/reviews/archive/*` unless asked.
+- **Write Scope**: After explicit user confirmation, update `research/method-tree.md` (including its bottom `Graveyard` table), `research/review.md` (`Status` and `Resolution Note` fields only — never rewrite the reviewer's original critique), `research/literature/index.md` (if new papers were verified), `research/knowledge/insights.md` (marking consumed `Open` takeaways `Applied`), and `research/status.md`. Never edit `experiments/` or source code; never read `research/reviews/archive/*` unless asked.
 
 ---
 
@@ -36,7 +36,7 @@ Walk through unresolved critiques in `research/review.md` with the researcher, e
 ### Step 1 — Silent Check & Prioritizing Premise-Breaking Flaws
 1. Check workspace root -> `research/`:
    - If `research/review.md` does not exist yet, answer any immediate methodological question directly and suggest `ksks-refine` (to edit modules directly) or `ksks-review` (to run an audit first) in one sentence.
-2. Silently read `research/review.md` and `research/method-tree.md`; gather all items with `- **Status**: Open`.
+2. Silently read `research/review.md` and `research/method-tree.md` (plus `research/knowledge/index.md` and `research/knowledge/insights.md` if present, opening relevant `K-NNN`/`Pxxx` study notes and factoring in any `Open` takeaways); gather all items with `- **Status**: Open`.
 3. **Tackle Fundamental Flaws First**: If any open critique challenges the core problem premise or breaks the overall method framework (`Blocker`), bring that up first so the researcher never wastes time tweaking minor details on a broken foundation. (If the research goal itself needs rethinking, ask plainly whether to revisit `research-goal.md` via `ksks-explore`.)
 
 ### Step 2 — Independent Sanity Check on Reviewer Claims

@@ -17,7 +17,7 @@ Turn an initial CS/AI research spark into a verified, sharply bounded research g
 - **Do NOT read `references/*.md` on startup**: All essential rules and canonical file schemas are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/artifact-schemas.md`](references/artifact-schemas.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
 - **Zero-Error Workspace Discovery**: Check the project root directory first before reading anything under `research/`. If `research/` does not exist yet, treat the workspace as a brand-new project without triggering file-not-found errors.
 - **Write Scope**:
-  - Primary exploration / convergence mode: `research/research-goal.md`, `research/discussion.md` (marking resolved), `research/literature/index.md` (+ optional `notes/Pxxx-<slug>.md`), `research/status.md`.
+  - Primary exploration / convergence mode: `research/research-goal.md`, `research/discussion.md` (marking resolved), `research/literature/index.md` (+ optional `notes/Pxxx-<slug>.md`), `research/knowledge/insights.md` (marking consumed `Open` takeaways `Applied` or `Dismissed`), `research/status.md`.
   - Second-opinion critique / debate mode: **`research/discussion.md` ONLY** (+ `research/literature/index.md` if new papers are verified) — **never overwrite `research/research-goal.md` while acting as the critiquing model**.
   - Never edit `method-tree.md`, `review.md`, `experiments/`, or source code; never read `research/reviews/archive/*` unless asked.
 
@@ -25,9 +25,9 @@ Turn an initial CS/AI research spark into a verified, sharply bounded research g
 
 ## Communication Style (Read Carefully!)
 
-1. **Speak Like a Research Collaborator, Not an OKR Doc**:
+1. **Speak in Plain Human Language — Zero Corporate or Unexplained Buzzwords**:
    - Converse in the **researcher's active language** (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
-   - Keep internal schema terms (`L0`–`L4`, `Stage A`, `Tier 1/2/3`, `STOP & CONFIRM`, `[Literature-Fact]`, `Verified-Abstract`, `P001`) **strictly inside files on disk**. In chat replies, use plain academic phrasing (*research goal*, *problem scope*, *core bottleneck*, *related papers*).
+   - Keep internal schema terms (`L0`–`L4`, `Stage A`, `Tier 1/2/3`, `STOP & CONFIRM`, `[Literature-Fact]`, `Verified-Abstract`, `P001`) **strictly inside files on disk**, and never use workflow/internet buzzwords (*"增量落盘"*, *"对齐颗粒度"*, *"收敛边界"*, *"心智模型"*). Unpack domain concepts in plain, direct words rather than stacking dense jargon.
 2. **Silent Bookkeeping (Do NOT Announce Clerical Actions)**:
    - Saving live `Draft` updates to `research/research-goal.md`, updating `research/discussion.md`, indexing papers into `research/literature/index.md`, and refreshing `research/status.md` are **silent background tasks** (only mention `discussion.md` or `research-goal.md` briefly when the user needs to switch models or confirm final completion).
    - Never output clerical lines like *"已将 P001–P003 入库 literature/index.md"* or *"已同步更新 status.md"*.
@@ -36,7 +36,7 @@ Turn an initial CS/AI research spark into a verified, sharply bounded research g
 
 ## Three Seamless Modes in `ksks-explore`
 
-Inspect `research/` silently on startup (`research-goal.md`, `discussion.md`, `literature/index.md`) and follow the matching mode:
+Inspect `research/` silently on startup (`research-goal.md`, `discussion.md`, `literature/index.md`, plus `knowledge/index.md` and `knowledge/insights.md` if they exist — automatically surfacing any `Open` takeaways in `insights.md` relevant to the research goal or open questions, consulting matching notes, and marking consumed takeaways `Applied` once folded into `research-goal.md`) and follow the matching mode:
 
 ### Mode A — Primary Exploration & Live `Draft` Persistence (Model A)
 *(When starting a new idea, continuing direction scoping, or revising boundaries without an open critique)*

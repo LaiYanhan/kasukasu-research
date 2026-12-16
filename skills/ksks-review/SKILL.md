@@ -16,7 +16,7 @@ Conduct an adversarial, strictly read-only theoretical and engineering feasibili
 
 - **Do NOT read `references/*.md` on startup**: The 7 audit dimensions, calibration criteria, and `research/review.md` schema are inlined below. (Optional deep references [`references/review-checklist.md`](references/review-checklist.md), [`references/research-protocol.md`](references/research-protocol.md), and [`references/method-tree-schema.md`](references/method-tree-schema.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
 - Bundled scripts: [`scripts/ksks_tree_lint.py`](scripts/ksks_tree_lint.py) and [`scripts/ksks_review_rotate.py`](scripts/ksks_review_rotate.py).
-- **Zero-Error Workspace Discovery**: Check project root and `research/` first so optional files (`review.md`, `experiments/index.md`) are read only when present.
+- **Zero-Error Workspace Discovery**: Check project root and `research/` first so optional files (`review.md`, `knowledge/index.md`, `knowledge/insights.md`, `experiments/index.md`) are read only when present.
 - **Strict Read-Only Boundary on Method & Code**: Write ONLY `research/review.md` (after rotating any closed prior round) and `research/status.md`. **Never modify `research/method-tree.md`, `research-goal.md`, `experiment-plan.md`, `experiments/`, or source code**; never read `research/reviews/archive/*` unless asked.
 
 ---
@@ -37,7 +37,7 @@ Conduct an adversarial, strictly read-only theoretical and engineering feasibili
 1. Check workspace root -> `research/`:
    - If `research/method-tree.md` does not exist yet, give a direct, constructive critique of whatever idea/goal currently exists (e.g. `research-goal.md` or the user's prompt) without writing `review.md`, and suggest sketching `method-tree.md` via `ksks-design` when they want a full formal audit.
 2. If invoked inside the same long session that designed the method, mention briefly in one clause that running `ksks-review` in a fresh session or second model gives stronger independence, then proceed immediately.
-3. Silently run `ksks_tree_lint.py` (read-only) on `research/method-tree.md` (`python3` on Linux/macOS, `python` on Windows; or manual schema check if sandboxed). Record any structural/citation gaps as review items rather than editing `method-tree.md`.
+3. Silently run `ksks_tree_lint.py` (read-only) on `research/method-tree.md` (`python3` on Linux/macOS, `python` on Windows; or manual schema check if sandboxed), and inspect `research/knowledge/index.md` + `research/knowledge/insights.md` (opening relevant `K-NNN`/`Pxxx` study notes read-only so verified failure modes and assumptions already uncovered in the knowledge vault inform the audit). Record any structural/citation gaps as review items rather than editing `method-tree.md`.
 
 ### Step 2 — Silent Archive Rotation (`ksks_review_rotate.py`)
 Keep `research/review.md` limited to the single latest review round:

@@ -5,80 +5,72 @@ license: MIT
 metadata:
   suite: kasukasu-research
   stage: mark
-  version: "1.1"
+  version: "1.2"
 ---
 
 # `ksks-mark` — Mid-Conversation Learning Queue & Doubt Recorder
 
-Capture unfamiliar domain concepts, mathematical derivations, algorithmic mechanisms, or referenced papers raised during an ongoing research conversation into `research/learning/` (`L-001`, `L-002`, ...) — preserving the exact project context for a future `ksks-learn` session while giving a 1–2 sentence high-level intuition gloss so the active research discussion stays unblocked and focused.
+Capture unfamiliar domain concepts, mathematical derivations, or referenced papers raised during an ongoing research conversation into `research/learning/` (`L-001`, `L-002`, ...) — preserving why the question came up for a later `ksks-learn` session while giving 1–2 sentences of plain-language explanation so the active research chat continues without losing focus.
 
 ## Zero-Error Startup & File Boundaries
 
-- **Do NOT read `references/*.md` on startup**: All essential rules and canonical file schemas are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/artifact-schemas.md`](references/artifact-schemas.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
-- **Zero-Error Workspace Discovery**: Check the project root directory first before reading anything under `research/`. Never call `read_file` or `ls` on missing paths (`research/`, `research/learning/`, `research/literature/`).
+- **Do NOT read `references/*.md` on startup**: All rules and file templates are inlined below. (Optional deep references [`references/research-protocol.md`](references/research-protocol.md) and [`references/artifact-schemas.md`](references/artifact-schemas.md) are for edge-case lookups only; skip immediately without retrying if blocked by a sandbox or symlink boundary.)
+- **Zero-Error Workspace Discovery**: Check the project root directory first before reading anything under `research/`. Never call `read_file` or `ls` on missing paths (`research/`, `research/learning/`, `research/knowledge/`, `research/literature/`).
 - **Strict Write Scope**:
-  - **Allowed Writes**: `research/learning/index.md`, `research/learning/items/L-NNN-<short-slug>.md`, `research/literature/index.md` (only when indexing a newly mentioned paper `Pxxx`), and `research/status.md` (refreshing the `Learning Queue` counter).
-  - **Strictly Read-Only Elsewhere**: Never modify `research/research-goal.md`, `research/discussion.md`, `research/method-tree.md`, `research/review.md`, `research/experiment-plan.md`, `experiments/*`, or source code.
-  - **Cold Storage Isolation**: Never scan `research/reviews/archive/*` or already-`Closed` ticket files under `research/learning/items/*`.
+  - **Allowed Writes**: `research/learning/index.md`, `research/learning/items/L-NNN-<short-slug>.md`, `research/literature/index.md` (only when indexing a newly mentioned paper `Pxxx`), and `research/status.md`.
+  - **Strictly Read-Only Elsewhere**: Read `research/knowledge/index.md`, `research/research-goal.md`, `research/method-tree.md`, or `research/literature/index.md` only as context. Never modify `research-goal.md`, `discussion.md`, `method-tree.md`, `review.md`, `experiment-plan.md`, `knowledge/*`, `experiments/*`, or code.
+  - **Cold Storage Isolation**: Never scan `research/reviews/archive/*` or already-`Closed` files under `research/learning/items/*`.
 
 ---
 
-## Communication Style
+## Communication Style (Zero Jargon!)
 
-1. **Keep the Main Research Thread Moving**:
+1. **Plain Human Language — Zero Workflow or Academic Buzzwords**:
    - Mirror the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
-   - Keep internal schema codes (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `Tier 1/2/3`, `Verified-Abstract`) strictly inside on-disk files.
-2. **Brief Gloss Only — No Mid-Chat Lectures**:
-   - Never turn a `ksks-mark` turn into a multi-paragraph textbook explanation that bloats the current conversation window. Deep teaching belongs exclusively to `ksks-learn` in a dedicated session.
-   - Skip noisy clerical logs (*"Updated status.md"*, *"Indexed P004"*); present only the compact queued ticket summary, the 1–2 sentence intuition cushion, and the handoff back to the active discussion.
+   - **Never** use workflow/corporate buzzwords (*"增量落盘"*, *"入队"*, *"对齐颗粒度"*, *"收敛边界"*, *"心智模型"*) or internal schema codes (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `Verified-FullText`) in conversation.
+   - **Never** explain an unfamiliar term by dumping denser academic jargon — use plain, everyday words for the 1–2 sentence explanation.
+2. **Short & Non-Disruptive**:
+   - Do not turn a `ksks-mark` reply into a long tutorial (deep study belongs to `ksks-learn`), and skip clerical announcements (*"Updated status.md"*, *"Indexed P004"*).
 
 ---
 
 ## Step-by-Step Capture Workflow
 
-### 1. Identify Blind Spots & Split Into Atomic Tickets
-- Inspect what the researcher expressed uncertainty about in the current turn or preceding discussion (and optionally glance at `research/research-goal.md`, `research/method-tree.md`, or `research/literature/index.md` if needed to anchor IDs).
-- **One Cohesive Topic per `L-NNN` Ticket**:
-  - Classify each ticket as `Concept` (a specific mathematical formulation, loss, theorem, architecture mechanism, or domain phenomenon) or `Paper` (a full paper or specific paper methodology to study).
-  - If the user raises two distinct blind spots in one message (e.g., an unfamiliar baseline paper AND a separate optimization operator), split them into separate `L-NNN` tickets so `ksks-learn` can close them independently.
-- **Monotonic ID Allocation**:
-  - Read `research/learning/index.md` if present and assign the next monotonic ID (`L-001`, `L-002`, ...; never reuse or reset IDs).
-  - Deduplicate smartly: if an `Open` or `In-Progress` ticket in `research/learning/index.md` already covers the exact same topic, append the new sub-questions to that existing `L-NNN` file rather than creating a duplicate ticket.
-- **Honest Source Indexing (Anti-Hallucination)**:
-  - If the doubt centers on a paper not yet in `research/literature/index.md`, verify its metadata with at most 1–2 quick checks (local `research/literature/papers/`, scholarly MCP, or web search) and assign a `Pxxx` ID. If offline or unverified, tag it `Unverified-Memory` with `[UNVERIFIED]` — **never** invent paper titles, authors, venues, arXiv IDs, or equations.
+### 1. Check Existing Notes & Split Into Focused Study Items
+- Check what the researcher asked about in the current turn (glancing at `research/knowledge/index.md`, `research/learning/index.md`, and `research/literature/index.md` if they exist):
+  - If `research/knowledge/index.md` already has a note (`K-NNN` or `Pxxx`) related to this topic, record its ID in `linked_notes` on the ticket so `ksks-learn` builds directly on that existing note instead of starting a duplicate file.
+  - If an `Open` or `In-Progress` ticket in `research/learning/index.md` already covers the same topic, add the new sub-questions to that existing `L-NNN` ticket rather than creating a duplicate.
+- **One Cohesive Topic per `L-NNN`**:
+  - Tag each item `Concept` (a specific algorithm, mathematical idea, or mechanism) or `Paper` (a paper or close paper pair to study). Split unrelated topics into separate `L-NNN` tickets with monotonically increasing IDs (`L-001`, `L-002`, ...).
+- **Honest Paper Verification**:
+  - If a paper is not yet in `research/literature/index.md`, check local PDFs in `research/literature/` or run 1–2 quick searches to assign `Pxxx`. If offline or unverified, mark `Unverified-Memory` with `[UNVERIFIED]` — never fabricate titles, authors, venues, URLs, or equations.
 
-### 2. Record Cross-Session Context & Checkable Sub-Questions
-Because `ksks-learn` will run in a **separate fresh session** with zero memory of the current chat, every `research/learning/items/L-NNN-<short-slug>.md` file MUST capture:
-1. **`## 1. Trigger Context`**:
-   - *Where It Arose*: Which research problem, module (`M-*`), review issue (`R-*`), or paper (`Pxxx`) was under discussion when the doubt appeared.
-   - *Why It Matters to Our Project*: What concrete design choice, assumption, or trade-off in our research depends on understanding this topic.
-2. **`## 2. Concrete Questions to Resolve`**:
-   - Translate vague uncertainty (*"I don't really understand X here"*) into **2–4 specific, checkable sub-questions** (`- [ ] Q1: ...`, `- [ ] Q2: ...`) spanning core intuition, formal math/mechanism & failure regimes, and direct impact on the project.
-3. **`## 3. Source Material & Evidence Status`**:
-   - Link `Pxxx` (`Verification Tier`), URL, local file path under `research/literature/papers/`, or `[Needs-User-Material]` if the user will need to supply a PDF or excerpt during `ksks-learn`.
-4. **Update Ledger & Dashboard**:
-   - Write `research/learning/items/L-NNN-<short-slug>.md` (`status: Open`), add/update its row in `research/learning/index.md`, and silently update the `Learning Queue` line in `research/status.md` (if `research/status.md` exists).
+### 2. Write Human-Readable Ticket (`L-NNN`)
+Write `research/learning/items/L-NNN-<short-slug>.md` in natural, human-friendly prose (avoiding stiff English form headers in the body) so both the user and a fresh `ksks-learn` session immediately see:
+1. **Why this question came up** in the current project discussion and what decision it affects;
+2. **2–4 concrete, checkable questions (`- [ ] Q1..Qk`)** breaking down the doubt clearly;
+3. **Reference materials** (linked `Pxxx`, local PDF path, existing `K-NNN` note, or a note that full text will be needed).
 
-### 3. Deliver Cushion Intuition & Return to Active Research
-Respond concisely in three compact parts:
-1. **Queued Ticket Summary**: List the recorded `L-NNN` ID(s), title(s), and the 2–4 decomposed sub-questions (inviting the user to mention if any sub-question angle should be adjusted).
-2. **1–2 Sentence High-Level Intuition**: Give a crisp, accurate **1–2 sentence core intuition** for each queued topic so the user has enough conceptual footing to keep making progress in the current session without getting stalled (explicitly flagging `[UNVERIFIED]` if citing any unverified paper detail).
-3. **Seamless Main-Thread Return**: Point directly back to the active research question or decision that was underway (and note in half a clause that they can open a new session with `ksks-learn` anytime to study and close `L-NNN`).
+Update `research/learning/index.md` (`Status: Open`) and silently refresh `research/status.md` if present.
+
+### 3. Reply With Plain 1–2 Sentence Explanation & Hand Back
+1. Show the recorded `L-NNN` title(s) and concrete questions (`Q1..Qk`) briefly.
+2. Give **1–2 plain-spoken sentences** explaining the core idea in everyday words so the user isn't stuck right now.
+3. Hand the conversation smoothly back to the main research question that was underway.
 
 ---
 
-## Canonical On-Disk File Schemas (Keep Exact ASCII Keys)
+## File Templates
 
 ### 1. `research/learning/index.md`
 ```markdown
 # Learning Queue
 
-| ID | Type | Title | Linked Refs | Verification Tier | Status | File |
+| ID | Type | Title | Related Papers | Linked Notes | Status | File |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `L-001` | `Concept` | InfoNCE Batch-Size Sensitivity & Negative Collapse | `P001`, `M-3.1` | `Verified-FullText` | `Open` | `research/learning/items/L-001-infonce-batch-sensitivity.md` |
+| `L-001` | `Concept` | 条件概率文法与视觉闭环解码分工 | `P002`, `P013` | `-` | `Open` | `research/learning/items/L-001-contextual-pcfg.md` |
 ```
 - `Type`: `Concept` | `Paper`
-- `Verification Tier`: `Verified-FullText` | `Verified-Abstract` | `Verified-Metadata` | `Unverified-Memory` | `N/A` (for textbook/foundational math concepts not tied to a specific paper)
 - `Status`: `Open` | `In-Progress` | `Closed`
 
 ### 2. `research/learning/items/L-NNN-<short-slug>.md`
@@ -89,25 +81,20 @@ type: Concept | Paper
 status: Open
 created_at: YYYY-MM-DD
 closed_at: ""
-linked_papers: ["P001"]
-linked_nodes: ["M-3.1"]
+linked_papers: ["P002", "P013"]
+linked_notes: []
 ---
 
-# L-001: <Concise Topic or Paper Title>
+# L-001: <清晰的知识点或论文标题>
 
-## 1. Trigger Context
-- **Where It Arose**: <Active stage, module M-*, or paper Pxxx under discussion>
-- **Why It Matters to Our Project**: <Specific research decision or assumption depending on this topic>
+当时为什么记下这个问题：
+<用平实的话写清：刚才聊课题哪个问题时卡在了这里，搞懂它对咱们接下来定什么方案有帮助>
 
-## 2. Concrete Questions to Resolve
-- [ ] Q1: <Specific checkable question 1>
-- [ ] Q2: <Specific checkable question 2>
-- [ ] Q3: <Specific checkable question 3>
+要搞懂的具体问题：
+- [ ] Q1: <具体问题 1>
+- [ ] Q2: <具体问题 2>
+- [ ] Q3: <具体问题 3>
 
-## 3. Source Material & Evidence Status
-- **Primary Sources**: <`P001` (`Verified-FullText`), URL, `research/literature/papers/...`, or `[Needs-User-Material]`>
-
-## 4. Distilled Takeaways
-- **Core Mechanism & Formal Essence**: Pending `ksks-learn`.
-- **Implications for Our Research**: Pending `ksks-learn`.
+参考资料：
+- <关联的 `Pxxx` 标题与本地 PDF 路径 / 链接，或关联已有笔记 `K-NNN`>
 ```
