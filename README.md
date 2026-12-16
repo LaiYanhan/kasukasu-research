@@ -36,26 +36,40 @@ Compliant with the [Agent Skills Open Specification](https://agentskills.io), in
 </p>
 
 ```text
-[Advisor]       (?) ksks-ask         Read-only workflow guide & next-step advisor (anytime)
-[Learning Loop] (L) ksks-mark  ──▶  ksks-learn  ──▶  ksks-digest  ──▶  (Feeds takeaways back into Stages A–H)
+[Advisor] (?) ksks-ask ── Read-only progress check, knowledge-vault overview & next-step guide (anytime)
 
-[Setup Phase]   (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-                 Goal & Literature      Method Framework      Module & Algorithm Details
-                                                                      │
-                                  ┌───────────────────────────────────┘
-                                  ▼
-[Theory Loop]   (D) ksks-review  ◀──────────────▶  (E) ksks-revise
-                Read-Only Independent Audit         Targeted Revision +
-                (Active review.md + Archive)        Recording Ruled-Out Ideas
-                    │
-                    ▼ (Researcher confirms moving to experiments)
-[Exp Bootstrap] (F) ksks-exp-init  (Baselines → Code & Mapping → Smoke Test → exp-001)
-                    │
-                    ▼
-[Exp Loop]      (G) ksks-exp-analyze  ◀──────────▶  (H) ksks-exp-revise
-                Bug vs Protocol vs Method Triage    Controlled Diff & Incremental Run
-                    │
-                    └──▶ (If core method architecture changes: nest D ↔ E before H)
+┌── Main-Line Research Track ──────────────────────────────────────────────────────────────────────────┐
+│                                                                                                      │
+│  [Setup Phase]   (A) ksks-explore ──▶ (B) ksks-design ──▶ (C) ksks-refine                            │
+│                   Goal & Multi-Model   Overall Method      Module & Algorithm                        │
+│                   Debate               Framework           Selection                                 │
+│                                                                  │                                   │
+│                              ┌───────────────────────────────────┘                                   │
+│                              ▼                                                                       │
+│  [Theory Loop]   (D) ksks-review ◀──────────────────────▶ (E) ksks-revise                            │
+│                   Read-Only 7-Dim Audit                    Targeted Fixes & Ruled-Out Log            │
+│                      │                                                                               │
+│                      ▼ (Researcher confirms moving to experiments)                                   │
+│  [Exp Loop]      (F) ksks-exp-init ──▶ (G) ksks-exp-analyze ◀─────▶ (H) ksks-exp-revise              │
+│                   Plan, Code & exp-001  Bug/Protocol/Method Triage   Controlled Single-Var Runs      │
+│                                           └──▶ (If core framework changes: nest D ↔ E before H)      │
+│                                                                                                      │
+└───────────┬───────────────────────────────────────────────────────────▲──────────────────────────────┘
+            │ 1. Hit unfamiliar concept / math / paper mid-chat         │ 4. Main-line skills auto-read:
+            │    Invoke (L1) ksks-mark (1-2 plain sentences + queue)    │    • Open takeaways in insights.md
+            ▼                                                           │    • Relevant notes via
+   [Study Queue] research/learning/items/L-NNN.md                       │      research/knowledge/index.md
+            │                                                           │
+            │ 2. Fresh session -> (L2) ksks-learn (Kasumin tutor)       │
+            ▼                                                           │
+┌── 3. Personal Knowledge Vault & Reverse-Feedback Engine ──────────────┴──────────────────────────────┐
+│  • Live Deductive Human-Style Notes ((L2) ksks-learn — written as you learn, not after):             │
+│      - Concept & mechanism notes: research/knowledge/concepts/K-NNN-*.md                             │
+│      - Deep single-paper notes:   research/literature/notes/Pxxx-*.md (enriched across sessions)     │
+│      - Unified knowledge catalog: research/knowledge/index.md                                        │
+│  • Direct Note Curation & Cross-Note Synthesis ((L3) ksks-digest):                                   │
+│      - Archive self-read papers directly, or synthesize notes ──▶ research/knowledge/insights.md     │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 | Stage | Skill | Purpose | Primary Outputs |

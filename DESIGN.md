@@ -24,30 +24,40 @@
 ### 1.3 System Topology & Multi-Model Loops
 
 ```text
-[Advisor]       (?) ksks-ask         Read-only workflow advisor & live progress guide (anytime)
-[Learning Loop] (L) ksks-mark  ──▶  ksks-learn  ──▶  ksks-digest  ──▶  (Feeds takeaways back into Stages A–H)
-                 Queue doubts       Kasumin study &   Direct note archiving &
-                 mid-chat           live notes        cross-note synthesis
+[Advisor] (?) ksks-ask ── Read-only progress check, knowledge-vault overview & next-step guide (anytime)
 
-[Setup Phase]   (A) ksks-explore  ──▶  (B) ksks-design  ──▶  (C) ksks-refine
-                 Goal & Literature      Method Framework      Module & Algorithm Details
-                 (Model A: research-goal.md Draft/Confirmed    (method-tree.md nodes)
-                  Model B: interactive debate -> discussion.md)       │
-                                                                      │
-                    ┌─────────────────────────────────────────────────┘
-                    ▼
-[Theory Loop]   (D) ksks-review  ◀──────────────▶  (E) ksks-revise
-                Read-Only Method Tree Audit         Targeted Revision +
-                (Active review.md + Cold Archive)   Dead-End Graveyard Recording
-                    │
-                    ▼ (Researcher confirms moving to experiments)
-[Exp Bootstrap] (F) ksks-exp-init  (Step-by-Step Gates: Plan → Code & Map → Smoke → exp-001)
-                    │
-                    ▼
-[Exp Loop]      (G) ksks-exp-analyze  ◀──────────▶  (H) ksks-exp-revise
-                Bug vs Protocol vs Method Triage    Controlled Diff & Single-Var Gate
-                    │
-                    └──▶ (If core method framework changes: nest D ↔ E before H)
+┌── Main-Line Research Track ──────────────────────────────────────────────────────────────────────────┐
+│                                                                                                      │
+│  [Setup Phase]   (A) ksks-explore ──▶ (B) ksks-design ──▶ (C) ksks-refine                            │
+│                   Goal & Multi-Model   Overall Method      Module & Algorithm                        │
+│                   Debate               Framework           Selection                                 │
+│                                                                  │                                   │
+│                              ┌───────────────────────────────────┘                                   │
+│                              ▼                                                                       │
+│  [Theory Loop]   (D) ksks-review ◀──────────────────────▶ (E) ksks-revise                            │
+│                   Read-Only 7-Dim Audit                    Targeted Fixes & Ruled-Out Log            │
+│                      │                                                                               │
+│                      ▼ (Researcher confirms moving to experiments)                                   │
+│  [Exp Loop]      (F) ksks-exp-init ──▶ (G) ksks-exp-analyze ◀─────▶ (H) ksks-exp-revise              │
+│                   Plan, Code & exp-001  Bug/Protocol/Method Triage   Controlled Single-Var Runs      │
+│                                           └──▶ (If core framework changes: nest D ↔ E before H)      │
+│                                                                                                      │
+└───────────┬───────────────────────────────────────────────────────────▲──────────────────────────────┘
+            │ 1. Hit unfamiliar concept / math / paper mid-chat         │ 4. Main-line skills auto-read:
+            │    Invoke (L1) ksks-mark (1-2 plain sentences + queue)    │    • Open takeaways in insights.md
+            ▼                                                           │    • Relevant notes via
+   [Study Queue] research/learning/items/L-NNN.md                       │      research/knowledge/index.md
+            │                                                           │
+            │ 2. Fresh session -> (L2) ksks-learn (Kasumin tutor)       │
+            ▼                                                           │
+┌── 3. Personal Knowledge Vault & Reverse-Feedback Engine ──────────────┴──────────────────────────────┐
+│  • Live Deductive Human-Style Notes ((L2) ksks-learn — written as you learn, not after):             │
+│      - Concept & mechanism notes: research/knowledge/concepts/K-NNN-*.md                             │
+│      - Deep single-paper notes:   research/literature/notes/Pxxx-*.md (enriched across sessions)     │
+│      - Unified knowledge catalog: research/knowledge/index.md                                        │
+│  • Direct Note Curation & Cross-Note Synthesis ((L3) ksks-digest):                                   │
+│      - Archive self-read papers directly, or synthesize notes ──▶ research/knowledge/insights.md     │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
