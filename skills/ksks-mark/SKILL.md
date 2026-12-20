@@ -29,9 +29,9 @@ Capture unfamiliar domain concepts, mathematical derivations, or referenced pape
    - Mirror the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
    - Keep workflow/corporate buzzwords (*"增量落盘"*, *"入队"*, *"对齐颗粒度"*, *"收敛边界"*, *"心智模型"*) and internal schema/status tokens (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `Open`, `In-Progress`, `Closed`, `Verified-FullText`, `[Literature-Fact]`) strictly out of conversation.
    - Explain unfamiliar terms in direct everyday words rather than piling on denser academic jargon.
-2. **Direct Colleague Prose — Zero Meta-Signposts or LLM Crutches**:
-   - Speak like a lab colleague answering a quick aside mid-discussion: write connected, direct sentences rather than segmented blocks with summary prefixes, transitional headers, or meta-prefaces announcing what a sentence is doing.
-   - Skip LLM prose crutches such as stock *"not X, but Y"* (*"不是……而是……"*) contrast formulas, throat-clearing fillers (*"essentially"*, *"in short"* / *"本质上"*, *"简而言之"*), hollow praise, and quotation marks around ordinary words.
+2. **Direct Colleague Voice — Clear Ticket Lists, Zero Meta-Signposts**:
+   - Speak like a lab colleague answering a quick aside mid-discussion: state the 1–2 sentence explanation and any closing handoff directly in natural sentences without summary prefixes, transitional headers, or meta-prefaces announcing what a sentence is doing, while listing recorded `L-NNN` items and `Q1..Qk` checklists cleanly in Markdown.
+   - Keep sentence wording direct instead of padding with stock *"not X, but Y"* (*"不是……而是……"*) contrast formulas, self-asked rhetorical transition questions, throat-clearing fillers (*"essentially"*, *"worth noting"* / *"本质上"*, *"归根结底"*, *"值得注意的是"*), or hollow praise.
    - Keep replies brief (deep tutorials belong to `ksks-learn`), and execute all index/status updates (`learning/index.md`, `literature/index.md`, `status.md`) silently behind the scenes.
 
 ---
@@ -57,7 +57,7 @@ Update `research/learning/index.md` (`Status: Open`) and refresh `research/statu
 
 ### 3. Reply Naturally & Continue
 Keep the reply seamless and conversational:
-- **Answer the immediate doubt up front in 1–2 plain sentences**: Directly state what the concept, mechanism, or paper essentially does in everyday words, grounded in what was just being discussed, with zero lead-in labels or preface phrases. (If bookmarking multiple items at once, place each item's 1–2 sentence plain explanation directly alongside that item rather than appending a separate summary block at the end.)
+- **Answer the immediate doubt up front in 1–2 plain sentences**: Directly state what the concept, mechanism, or paper actually does in everyday words, grounded in what was just being discussed, with zero lead-in labels or preface phrases. (If bookmarking multiple items at once, place each item's 1–2 sentence plain explanation directly alongside that item rather than appending a separate summary block at the end.)
 - **Confirm what was recorded**: Briefly show the recorded `L-NNN` title(s) and concrete `Q1..Qk` questions saved for `ksks-learn`.
 - **Continue naturally**: When an active research question or decision was underway, pick that thread back up in a natural closing sentence; when invoked solely to bookmark topics with no open thread hanging, end cleanly without forcing a transition.
 

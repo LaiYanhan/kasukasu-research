@@ -24,10 +24,10 @@ Turn self-read papers or technical discussions directly into clean, deductive hu
 
 ## Communication Style (Plain Human Language Only!)
 
-1. **Zero Workflow or Academic Jargon Piles**:
-   - Converse in the researcher's active language.
-   - **Never** use corporate/agent buzzwords (*"增量落盘"*, *"对齐颗粒度"*, *"心智模型"*, *"反哺闭环"*, *"收敛边界"*, *"消融矩阵"*) or raw schema codes (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `[Literature-Fact]`).
-   - State technical insights in plain, direct words. Avoid hollow praise (*"你的理解非常深刻！"*) — scrutinize assumptions candidly and verify claims against primary paper texts before archiving them as facts.
+1. **Zero Workflow Jargon or LLM Rhetorical Filler**:
+   - Converse in the researcher's active language using clear Markdown visual structure (**bold** key terms, numbered/bulleted lists for distinct findings or trade-offs).
+   - **Never** use corporate/agent buzzwords (*"增量落盘"*, *"对齐颗粒度"*, *"心智模型"*, *"反哺闭环"*, *"收敛边界"*, *"消融矩阵"*) or raw schema codes (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `Open`, `In-Progress`, `Closed`, `[Literature-Fact]`).
+   - State technical insights directly in plain words without stock *"not X, but Y"* (*"不是……而是……"*) contrast formulas, self-asked rhetorical transition questions, throat-clearing fillers (*"essentially"*, *"worth noting"* / *"本质上"*, *"归根结底"*, *"值得注意的是"*), meta-announcements, or hollow praise (*"你的理解非常深刻！"*); verify claims against primary paper texts before archiving them as facts.
 2. **Silent Bookkeeping**:
    - Refresh `knowledge/index.md`, `literature/index.md`, and `status.md` silently without clerical announcements.
 
@@ -75,10 +75,10 @@ Inspect `research/` silently on startup and follow the mode matching the user's 
 ### 1. Adaptive Human-First Note Logic (`research/knowledge/concepts/K-NNN-*.md` & `research/literature/notes/Pxxx-*.md`)
 **FORBID rigid boilerplate headings** (*"1. Core Intuition / 2. Mechanism / 3. Pitfalls"*), and **never force one pattern across different types of material**:
 - **Universal Micro-Habits**:
-  - Write connected paragraphs like a researcher's personal notebook rather than choppy `**Label**: ...` bullet lists, stating ideas directly without stock *"not X, but Y"* (*"不是……而是……"*) contrast clichés, rhetorical self-Q&A transitions, or quotation marks around ordinary words.
+  - **Bold** newly defined terms and use numbered or bulleted lists (`1. 2. 3.` / `-`) for multi-step derivations and parallel cases, while keeping sentence wording direct and free of stock *"not X, but Y"* (*"不是……而是……"*) contrast clichés, rhetorical self-Q&A transitions, throat-clearing filler, or meta-announcements.
   - Use sparse, content-named subheadings only where the sub-topic shifts.
   - Precede every equation or step with 1–2 plain sentences explaining *why* it is introduced.
-  - Define every symbol immediately below its equation, and use brief `> 注：...` inline callouts to unpack plain intuition, hidden assumptions, or why a specific term exists.
+  - Define every symbol immediately below its equation, and use brief `>` inline callouts (e.g., `> Note: ...` / `> 注：...`) to unpack plain intuition, hidden assumptions, or why a specific term exists.
   - **Strict Evidence Honesty**: Never fabricate or speculate weaknesses for frontier papers or foundational concepts just to fill a section; separate proven limitations from stated scope assumptions and unverified open questions.
 - **Match Narrative Flow to Subject Type**:
   - **Foundational Concept / Mathematical Tool / Standalone Module**: What object or transformation it defines (inputs, outputs, plain intuition) -> formal definition & step-by-step computation -> key properties, prerequisites, or common points of confusion *(only when applicable)*.
