@@ -289,6 +289,7 @@ updated: YYYY-MM-DD
 
 **Note-Writing Rules**:
 1. **Universal Micro-Habits**:
+   - Write connected paragraphs like a researcher's personal notebook rather than choppy `**Label**: ...` bullet lists, stating ideas directly without stock *"not X, but Y"* (*"不是……而是……"*) contrast clichés, rhetorical self-Q&A transitions, or quotation marks around ordinary words.
    - Use sparse, topic-specific subheadings only when switching sub-topics; never force fixed boilerplate section titles across all notes.
    - Precede every equation, definition, or module step with 1–2 plain sentences explaining *why* it is introduced.
    - Define every mathematical symbol immediately below its equation, and add brief `> 注：...` inline callouts where helpful to unpack plain intuition, hidden assumptions, or why a specific term/constraint exists.

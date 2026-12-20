@@ -55,7 +55,7 @@
 │                                                                                                    │
 └───────────┬───────────────────────────────────────────────────────────▲────────────────────────────┘
             │ 1. 对话途中遇到陌生概念 / 公式 / 论文                     │ 4. 主线技能启动自动读取：
-            │    调用 (L1) ksks-mark（查重 + 两句大白话垫底）           │    • 读取 insights.md 待处理启发
+            │    调用 (L1) ksks-mark（查重 + 两句平实话简答）           │    • 读取 insights.md 待处理启发
             ▼                                                           │    • 按需从 knowledge/index.md
    [待学问题清单] research/learning/items/L-NNN.md                      │      调取已沉淀的概念与论文笔记
             │                                                           │
@@ -74,7 +74,7 @@
 | 阶段 | 技能名称 | 核心职责 | 主要产出文件 |
 | :---: | :--- | :--- | :--- |
 | **?** | `ksks-ask` | 只读顾问：自然解答技能搭配用法（如跨 Agent 审核）、查看当前进度并建议下一步动作 | 无（只读） |
-| **L1** | `ksks-mark` | 对话中途记疑点：记录待学概念/论文（`L-NNN`），用 1–2 句大白话垫底且不打断主线 | `research/learning/index.md`, `research/learning/items/L-NNN-*.md` |
+| **L1** | `ksks-mark` | 对话中途记疑点：记录待学概念/论文（`L-NNN`），用 1–2 句平实话直白简答且不打断主线 | `research/learning/index.md`, `research/learning/items/L-NNN-*.md` |
 | **L2** | `ksks-learn` | 新会话小霞霞陪学：边学边写人类友好的因果推演流笔记，掌握后关闭 `L-NNN` | `research/knowledge/concepts/*`, `research/literature/notes/*`, `learning/*` |
 | **L3** | `ksks-digest` | 免上课直接归档笔记，或串联多篇笔记提炼平实课题启发并反哺主线研究 | `research/knowledge/index.md`, `research/knowledge/insights.md` |
 | **A** | `ksks-explore` | 将初步科研想法收敛为有文献支撑的研究目标与问题边界（内置基于 `discussion.md` 的多模型方向交叉质疑与辩解衔接） | `research/research-goal.md`, `research/discussion.md`, `research/literature/index.md` |

@@ -1,16 +1,16 @@
 ---
 name: ksks-mark
-description: Capture unfamiliar domain concepts, equations, or papers raised mid-conversation into research/learning/ with project context and concrete sub-questions, plus a brief intuition gloss. Use when questioning or bookmarking topics to study later without derailing active research. Do not use for full tutorials.
+description: Capture unfamiliar domain concepts, equations, or papers into research/learning/ with project context, concrete sub-questions, and a brief plain-language answer. Use when questioning or bookmarking topics mid-conversation without derailing active research. Do not use for full tutorials.
 license: MIT
 metadata:
   suite: kasukasu-research
   stage: mark
-  version: "1.2"
+  version: "1.3"
 ---
 
 # `ksks-mark` — Mid-Conversation Learning Queue & Doubt Recorder
 
-Capture unfamiliar domain concepts, mathematical derivations, or referenced papers raised during an ongoing research conversation into `research/learning/` (`L-001`, `L-002`, ...) — preserving why the question came up for a later `ksks-learn` session while giving 1–2 sentences of plain-language explanation so the active research chat continues without losing focus.
+Capture unfamiliar domain concepts, mathematical derivations, or referenced papers raised during research into `research/learning/` (`L-001`, `L-002`, ...) — answering what the term or paper does in 1–2 direct plain sentences right away while saving concrete sub-questions and project context for a later `ksks-learn` session.
 
 ## Zero-Error Startup & File Boundaries
 
@@ -23,14 +23,16 @@ Capture unfamiliar domain concepts, mathematical derivations, or referenced pape
 
 ---
 
-## Communication Style (Zero Jargon!)
+## Communication Style (Natural Colleague Voice — Zero Jargon or AI Clichés)
 
 1. **Plain Human Language — Zero Workflow or Academic Buzzwords**:
    - Mirror the researcher's active language (e.g., Simplified Chinese if prompted in Chinese; English if prompted in English).
-   - **Never** use workflow/corporate buzzwords (*"增量落盘"*, *"入队"*, *"对齐颗粒度"*, *"收敛边界"*, *"心智模型"*) or internal schema codes (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `Verified-FullText`) in conversation.
-   - **Never** explain an unfamiliar term by dumping denser academic jargon — use plain, everyday words for the 1–2 sentence explanation.
-2. **Short & Non-Disruptive**:
-   - Do not turn a `ksks-mark` reply into a long tutorial (deep study belongs to `ksks-learn`), and skip clerical announcements (*"Updated status.md"*, *"Indexed P004"*).
+   - Keep workflow/corporate buzzwords (*"增量落盘"*, *"入队"*, *"对齐颗粒度"*, *"收敛边界"*, *"心智模型"*) and internal schema/status tokens (`L0`–`L4`, `Stage A`–`H`, `RBAC`, `Open`, `In-Progress`, `Closed`, `Verified-FullText`, `[Literature-Fact]`) strictly out of conversation.
+   - Explain unfamiliar terms in direct everyday words rather than piling on denser academic jargon.
+2. **Direct Colleague Prose — Zero Meta-Signposts or LLM Crutches**:
+   - Speak like a lab colleague answering a quick aside mid-discussion: write connected, direct sentences rather than segmented blocks with summary prefixes, transitional headers, or meta-prefaces announcing what a sentence is doing.
+   - Skip LLM prose crutches such as stock *"not X, but Y"* (*"不是……而是……"*) contrast formulas, throat-clearing fillers (*"essentially"*, *"in short"* / *"本质上"*, *"简而言之"*), hollow praise, and quotation marks around ordinary words.
+   - Keep replies brief (deep tutorials belong to `ksks-learn`), and execute all index/status updates (`learning/index.md`, `literature/index.md`, `status.md`) silently behind the scenes.
 
 ---
 
@@ -51,12 +53,13 @@ Write `research/learning/items/L-NNN-<short-slug>.md` in natural, human-friendly
 2. **2–4 concrete, checkable questions (`- [ ] Q1..Qk`)** breaking down the doubt clearly;
 3. **Reference materials** (linked `Pxxx`, local PDF path, existing `K-NNN` note, or a note that full text will be needed).
 
-Update `research/learning/index.md` (`Status: Open`) and silently refresh `research/status.md` if present.
+Update `research/learning/index.md` (`Status: Open`) and refresh `research/status.md` (if present) in the background.
 
-### 3. Reply With Plain 1–2 Sentence Explanation & Hand Back
-1. Show the recorded `L-NNN` title(s) and concrete questions (`Q1..Qk`) briefly.
-2. Give **1–2 plain-spoken sentences** explaining the core idea in everyday words so the user isn't stuck right now.
-3. Hand the conversation smoothly back to the main research question that was underway.
+### 3. Reply Naturally & Continue
+Keep the reply seamless and conversational:
+- **Answer the immediate doubt up front in 1–2 plain sentences**: Directly state what the concept, mechanism, or paper essentially does in everyday words, grounded in what was just being discussed, with zero lead-in labels or preface phrases. (If bookmarking multiple items at once, place each item's 1–2 sentence plain explanation directly alongside that item rather than appending a separate summary block at the end.)
+- **Confirm what was recorded**: Briefly show the recorded `L-NNN` title(s) and concrete `Q1..Qk` questions saved for `ksks-learn`.
+- **Continue naturally**: When an active research question or decision was underway, pick that thread back up in a natural closing sentence; when invoked solely to bookmark topics with no open thread hanging, end cleanly without forcing a transition.
 
 ---
 

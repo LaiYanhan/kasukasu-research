@@ -75,6 +75,7 @@ Inspect `research/` silently on startup and follow the mode matching the user's 
 ### 1. Adaptive Human-First Note Logic (`research/knowledge/concepts/K-NNN-*.md` & `research/literature/notes/Pxxx-*.md`)
 **FORBID rigid boilerplate headings** (*"1. Core Intuition / 2. Mechanism / 3. Pitfalls"*), and **never force one pattern across different types of material**:
 - **Universal Micro-Habits**:
+  - Write connected paragraphs like a researcher's personal notebook rather than choppy `**Label**: ...` bullet lists, stating ideas directly without stock *"not X, but Y"* (*"不是……而是……"*) contrast clichés, rhetorical self-Q&A transitions, or quotation marks around ordinary words.
   - Use sparse, content-named subheadings only where the sub-topic shifts.
   - Precede every equation or step with 1–2 plain sentences explaining *why* it is introduced.
   - Define every symbol immediately below its equation, and use brief `> 注：...` inline callouts to unpack plain intuition, hidden assumptions, or why a specific term exists.

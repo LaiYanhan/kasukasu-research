@@ -45,7 +45,7 @@
 │                                                                                                    │
 └───────────┬───────────────────────────────────────────────────────────▲────────────────────────────┘
             │ 1. 对话途中遇到陌生概念 / 公式 / 论文                     │ 4. 主线技能启动自动读取：
-            │    调用 (L1) ksks-mark（查重 + 两句大白话垫底）           │    • 读取 insights.md 待处理启发
+            │    调用 (L1) ksks-mark（查重 + 两句平实话简答）           │    • 读取 insights.md 待处理启发
             ▼                                                           │    • 按需从 knowledge/index.md
    [待学问题清单] research/learning/items/L-NNN.md                      │      调取已沉淀的概念与论文笔记
             │                                                           │
@@ -263,7 +263,7 @@ kasukasu-research/
 ## 6. 12 个 `ksks-*` 技能概览
 
 0. **`ksks-ask`（导航顾问与路由）**：严格只读。用平实直白的语言按问题体量作答；检查实时工作区状态（包括处于 `Open` 状态的 `discussion.md`、`review.md`、`learning/index.md` 与 `knowledge/insights.md`）以推荐下一个技能。
-- **`ksks-mark`（对话中途疑点记录）**：在主线对话途中捕获陌生的专业概念、公式或参考文献，写入 `research/learning/`（`L-NNN`），并用 1–2 句大白话垫底后立即把焦点交还主线。
+- **`ksks-mark`（对话中途疑点记录）**：在主线对话途中捕获陌生的专业概念、公式或参考文献，当场用 1–2 句平实语言直白简答当前疑问并写入 `research/learning/`（`L-NNN`），不打断研究讨论主线。
 - **`ksks-learn`（新会话小霞霞陪学与推演流笔记构建）**：在独立会话中由「中须霞（小霞霞）」导师人设带领攻克 `L-NNN` 或指定论文/概念——边学边将打通的内容实时写入人类友好、无八股模板标题的「因果推演流」笔记（`research/knowledge/concepts/K-NNN-*.md` 与 `research/literature/notes/Pxxx-*.md`），掌握后将 `L-NNN` 置为 `Closed`。
 - **`ksks-digest`（免上课直接归档与知识反哺复盘）**：将自读论文或讨论直接整理为推演流知识库笔记，或将多篇已学笔记串联对照主线课题，提炼出平实的研究启发写入 `research/knowledge/insights.md` 供主线技能自动吸收。
 1. **`ksks-explore`（目标探索与跨模型辩论）**：
